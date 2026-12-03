@@ -544,7 +544,7 @@ export default function ContratDetailPage() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-green-100 bg-green-50/60">
-                    {['Date réelle', 'Destinataire', 'Tonnes réelles', 'Ville enlèv.', 'Ville dest.', 'CMR', 'Pièce fourn.', 'Pièce client', 'Transport prévu', 'Transport réel', 'Écart', 'Facturé', ''].map(h => (
+                    {['Date réelle', 'Destinataire', 'Tonnes réelles', 'Ville enlèv.', 'Ville dest.', 'CMR', 'Pièce fourn.', 'Pièce client', 'Transport prévu', 'Transport réel', 'Écart', 'Fact. transport', 'Fact. fournisseur', ''].map(h => (
                       <th key={h} className="table-header">{h}</th>
                     ))}
                   </tr>
@@ -615,6 +615,13 @@ export default function ContratDetailPage() {
                                 </button>
                               )}
                             </div>
+                          ) : (
+                            <span className="badge-en_cours text-xs">Non</span>
+                          )}
+                        </td>
+                        <td className="table-cell">
+                          {l.facture_fournisseur_id ? (
+                            <span className="badge-negoce text-xs">✓</span>
                           ) : (
                             <span className="badge-en_cours text-xs">Non</span>
                           )}
