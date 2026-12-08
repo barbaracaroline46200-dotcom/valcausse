@@ -111,6 +111,22 @@ export default function ContratDetailPage() {
     window.location.reload()
   }
 
+  // Saisir la date/semaine souhaitée directement depuis le planning du contrat
+  // (sans attendre que la livraison apparaisse dans l'onglet "Livraisons à organiser").
+  async function saveLivraisonDate(livraison: any, field: 'date_souhaitee' | 'semaine_souhaitee', value: string) {
+    const body: Record<string, any> = {
+      date_souhaitee: field === 'date_souhaitee' ? (value || null) : null,
+      semaine_souhaitee: field === 'semaine_souhaitee' ? (value || null) : null,
+      agriculteur_contacte: !!value || !!livraison.agriculteur_contacte,
+    }
+    await fetch(`/api/livraisons/${livraison.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    window.location.reload()
+  }
+
   if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="animate-spin text-green-600" size={32} /></div>
   if (!contrat) return <div className="text-red-600 p-6">Contrat introuvable</div>
 
@@ -501,7 +517,7 @@ export default function ContratDetailPage() {
                           : <span className="text-gray-300">{prefixes.client} —</span>}
                       </td>
                       <td className="table-cell">
-                        <AvancementLivraison livraison={l} isAdmin={isAdmin} onToggle={toggleLivraisonFlag} />
+                        <AvancementLivraison livraison={l} isAdmin={isAdmin} onToggle={toggleLivraisonFlag} onSaveDate={saveLivraisonDate} />
                       </td>
                       <td className="table-cell">
                         <div className="flex gap-1 flex-wrap">
