@@ -126,10 +126,19 @@ export async function GET(req: NextRequest) {
   page.drawText('Président', { x: SIGNATURE_X, y, font, size: 11, color: black })
 
   const pdfBytes = await pdfDoc.save()
+
+  // Nom du fichier : "AAAA-MM-JJ_Attestation capital_NOM DU TIERS.pdf"
+  // (date du jour à Paris, le serveur pouvant tourner en UTC).
+  const dateIso = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  const nomFichier = nom.toUpperCase().replace(/[\\/:*?"<>|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim()
+  const filename = `${dateIso}_Attestation capital_${nomFichier}.pdf`
+  // Repli ASCII pour les navigateurs anciens + version UTF-8 (accents) via filename*.
+  const filenameAscii = filename.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7e]/g, '_')
+
   return new NextResponse(pdfBytes, {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="attestation-capital-${nom.replace(/[^a-z0-9]+/gi, '-')}.pdf"`,
+      'Content-Disposition': `attachment; filename="${filenameAscii}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
     },
   })
 }
