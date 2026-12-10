@@ -129,7 +129,12 @@ export async function GET(req: NextRequest) {
 
   // Nom du fichier : "AAAA-MM-JJ_Attestation capital_NOM DU TIERS.pdf"
   // (date du jour à Paris, le serveur pouvant tourner en UTC).
-  const dateIso = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  // formatToParts plutôt que format('fr-CA') : selon les données de langue du
+  // serveur, 'fr-CA' peut retomber sur "12/10/2026", et les "/" font couper
+  // le nom du fichier par le navigateur.
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
+  const part = (t: string) => parts.find(p => p.type === t)?.value ?? ''
+  const dateIso = `${part('year')}-${part('month')}-${part('day')}`
   const nomFichier = nom.toUpperCase().replace(/[\\/:*?"<>|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim()
   const filename = `${dateIso}_Attestation capital_${nomFichier}.pdf`
   // Repli ASCII pour les navigateurs anciens + version UTF-8 (accents) via filename*.
