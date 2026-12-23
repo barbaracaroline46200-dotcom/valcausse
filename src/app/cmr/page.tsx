@@ -175,8 +175,8 @@ export default function CmrPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-100">
-                {['Contrat', 'Fournisseur', 'Produit', 'Agriculteur', 'Transporteur', 'Date livraison', 'Contact', 'Délai', '', ''].map(h => (
-                  <th key={h} className="table-header">{h}</th>
+                {['Contrat', 'Fournisseur', 'Produit', 'Agriculteur', 'Transporteur', 'Date livraison', 'Contact', 'Délai', '', ''].map((h, i) => (
+                  <th key={h || `vide-${i}`} className="table-header">{h}</th>
                 ))}
               </tr>
             </thead>
