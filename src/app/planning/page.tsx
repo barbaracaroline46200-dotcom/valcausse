@@ -2,7 +2,8 @@
 import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, useMemo, useRef, type CSSProperties } from 'react'
 import Link from 'next/link'
-import { Loader2, Grid3X3, CheckCircle2, CalendarCheck, Clock, ChevronDown, X } from 'lucide-react'
+import { CheckCircle2, CalendarCheck, Clock, ChevronDown, X } from 'lucide-react'
+import { couleurCereale } from '@/lib/theme'
 
 const MOIS_NOMS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc']
 const MOIS_LONGS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
@@ -29,7 +30,7 @@ function moisShort(key: string) {
 // Fond : alterne sur 2 teintes neutres, une par contrat (bloc), pour distinguer les
 // contrats qui se suivent visuellement. Négoce/Appro se distingue par la couleur du
 // texte (voir familleColor), pas par le fond — le silo n'a pas de traitement à part.
-const STRIPE_COLORS = ['#ffffff', '#f7f5f1']
+const STRIPE_COLORS = ['#ffffff', '#FAF8F5']
 
 function rowStyle(famille: string, stripe: number) {
   return {
@@ -39,7 +40,8 @@ function rowStyle(famille: string, stripe: number) {
 }
 
 function familleColor(famille: string) {
-  return famille === 'negoce' ? 'var(--accent)' : '#244A62'
+  // Couleurs fixes des familles (ne suivent pas le thème de saison)
+  return famille === 'negoce' ? '#7B2820' : '#C8941A'
 }
 
 // Colonnes fixes (gelées) : État, Céréale, N° Contrat, Fournisseur, N° Contrat V., Agriculteur, Transporteur
@@ -58,8 +60,8 @@ function frozenThStyle(i: number): CSSProperties {
     left: FROZEN_LEFTS[i],
     zIndex: 20,
     width: FROZEN_WIDTHS[i],
-    backgroundColor: 'var(--accent-soft)',
-    ...(i === FROZEN_WIDTHS.length - 1 ? { borderRight: '2px solid #e4b5ad' } : {}),
+    backgroundColor: '#FAF8F5',
+    ...(i === FROZEN_WIDTHS.length - 1 ? { borderRight: '1px solid #D6CFC5', boxShadow: '4px 0 6px -4px rgba(28,25,23,.12)' } : {}),
   }
 }
 
@@ -70,7 +72,7 @@ function frozenTdStyle(i: number, bg: string, extra?: CSSProperties): CSSPropert
     zIndex: 1,
     width: FROZEN_WIDTHS[i],
     backgroundColor: bg,
-    ...(i === FROZEN_WIDTHS.length - 1 ? { borderRight: '2px solid #e4b5ad' } : {}),
+    ...(i === FROZEN_WIDTHS.length - 1 ? { borderRight: '1px solid #D6CFC5', boxShadow: '4px 0 6px -4px rgba(28,25,23,.12)' } : {}),
     ...extra,
   }
 }
@@ -115,13 +117,13 @@ function MultiSelect({
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
-        className={`input text-sm py-1.5 flex items-center gap-1 min-w-[11rem] justify-between ${selected.length > 0 ? 'border-orange-400 bg-orange-50' : ''}`}
+        className={`input flex items-center gap-1 min-w-[11rem] justify-between ${selected.length > 0 ? '!border-accent/40 bg-accent-soft text-accent font-semibold' : ''}`}
       >
         <span className="truncate text-left flex-1" style={{ color: selected.length > 0 ? '#A8571A' : undefined }}>
           {label2}
         </span>
         {selected.length > 0
-          ? <X size={13} className="flex-shrink-0 text-orange-400" onClick={e => { e.stopPropagation(); onChange([]) }} />
+          ? <X size={13} className="flex-shrink-0 text-accent" onClick={e => { e.stopPropagation(); onChange([]) }} />
           : <ChevronDown size={13} className="flex-shrink-0 text-gray-400" />
         }
       </button>
@@ -137,7 +139,7 @@ function MultiSelect({
                 type="checkbox"
                 checked={selected.includes(opt)}
                 onChange={() => toggle(opt)}
-                className="rounded border-gray-300 accent-orange-500"
+                className="rounded border-gray-300 accent-[var(--accent)]"
               />
               <span className="leading-tight">{renderLabel ? renderLabel(opt) : opt}</span>
             </label>
@@ -349,6 +351,8 @@ export default function PlanningPage() {
     if (idx > 0) scrollRef.current.scrollLeft = idx * MOIS_COL_WIDTH
   }, [loading, moisRange])
 
+  const moisActuel = moisKey(new Date().getFullYear(), new Date().getMonth())
+
   if (loading) return <PageSkeleton title="Planning des livraisons" />
 
   return (
@@ -356,29 +360,29 @@ export default function PlanningPage() {
       {/* Header */}
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold" style={{ color: 'var(--accent)' }}>Planning des livraisons</h1>
-          <p className="text-gray-500 text-sm mt-0.5">Vue matricielle — livraisons planifiées par mois</p>
+          <h1 className="page-title">Planning des livraisons</h1>
+          <p className="page-subtitle">Une ligne par contrat et acheteur, une colonne par mois · {filtered.length} livraison{filtered.length > 1 ? 's' : ''}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <select value={filtStatut} onChange={e => setFiltStatut(e.target.value)} className="input text-sm py-1.5 w-36">
+          <select value={filtStatut} onChange={e => setFiltStatut(e.target.value)} className="input w-auto min-w-[9rem]">
             <option value="">Tous statuts</option>
             <option value="en_cours">En cours</option>
             <option value="clos">Clos</option>
           </select>
-          <select value={filtFamille} onChange={e => setFiltFamille(e.target.value)} className="input text-sm py-1.5 w-32">
+          <select value={filtFamille} onChange={e => setFiltFamille(e.target.value)} className="input w-auto min-w-[9.5rem]">
             <option value="">Toutes familles</option>
             <option value="negoce">Négoce</option>
             <option value="appro">Appro</option>
           </select>
-          <select value={filtProduit} onChange={e => setFiltProduit(e.target.value)} className="input text-sm py-1.5 w-44">
+          <select value={filtProduit} onChange={e => setFiltProduit(e.target.value)} className="input w-auto min-w-[11rem] max-w-[14rem]">
             <option value="">Tous produits</option>
             {produits.map(p => <option key={p} value={p}>{p}</option>)}
           </select>
-          <select value={filtFournisseur} onChange={e => setFiltFournisseur(e.target.value)} className="input text-sm py-1.5 w-44">
+          <select value={filtFournisseur} onChange={e => setFiltFournisseur(e.target.value)} className="input w-auto min-w-[11rem] max-w-[14rem]">
             <option value="">Tous fournisseurs</option>
             {fournisseurs.map(f => <option key={f} value={f}>{f}</option>)}
           </select>
-          <select value={filtClient} onChange={e => setFiltClient(e.target.value)} className="input text-sm py-1.5 w-48">
+          <select value={filtClient} onChange={e => setFiltClient(e.target.value)} className="input w-auto min-w-[12rem] max-w-[15rem]">
             <option value="">Tous agriculteurs</option>
             {clients.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -387,37 +391,24 @@ export default function PlanningPage() {
       </div>
 
       {/* Légende */}
-      <div className="flex items-center gap-4 text-xs text-gray-500 flex-wrap">
+      <div className="flex items-center gap-x-5 gap-y-2 text-xs text-gray-600 flex-wrap">
         <span className="flex items-center gap-1.5">
-          <CheckCircle2 size={14} className="text-green-600" />
-          Réalisée
+          <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-green-600 text-white text-[10px] font-bold">✓</span> Réalisée
         </span>
         <span className="flex items-center gap-1.5">
-          <CalendarCheck size={14} className="text-blue-600" />
-          Planifiée (transporteur contacté)
+          <span className="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-bold" style={{ backgroundColor: '#FCF1CF', color: '#765400', boxShadow: 'inset 0 0 0 1.5px #E3A912' }}>30</span> Planifiée (couleur de la céréale, tonnage)
         </span>
-        <span className="flex items-center gap-1.5">
-          <Clock size={14} className="text-orange-500" />
-          À organiser
-        </span>
-        <span className="flex items-center gap-1.5">
-          <CheckCircle2 size={14} className="text-amber-600" />
-          Partiellement livrée
-        </span>
-        <span className="text-gray-300">|</span>
-        <span className="flex items-center gap-1.5">
-          <span className="tabular-nums font-bold" style={{ color: 'var(--accent)' }}>N° Contrat</span>
-          Négoce
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="tabular-nums font-bold" style={{ color: '#244A62' }}>N° Contrat</span>
-          Appro
-        </span>
-        <span className="ml-4 text-gray-400">{filtered.length} livraison{filtered.length > 1 ? 's' : ''}</span>
+        <span className="w-px h-4 bg-gray-300" />
+        <span className="flex items-center gap-1.5"><CalendarCheck size={14} className="text-blue-600" /> Transporteur contacté</span>
+        <span className="flex items-center gap-1.5"><Clock size={14} className="text-amber-600" /> À organiser</span>
+        <span className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-amber-700" /> Partiellement livrée</span>
+        <span className="w-px h-4 bg-gray-300" />
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-brun-600" /> Négoce</span>
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-or-500" /> Appro</span>
       </div>
 
       {/* Tableau scrollable */}
-      <div className="card overflow-hidden p-0">
+      <div className="card-section overflow-hidden">
         <div ref={scrollRef} className="overflow-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>
           <table className="w-full text-xs" style={{ tableLayout: 'fixed', minWidth: `${FROZEN_TOTAL + moisRange.length * MOIS_COL_WIDTH}px` }}>
             <colgroup>
@@ -425,18 +416,18 @@ export default function PlanningPage() {
               {moisRange.map(k => <col key={k} style={{ width: MOIS_COL_WIDTH }} />)}
             </colgroup>
             <thead className="sticky top-0 z-10">
-              <tr className="border-b-2" style={{ borderColor: 'rgb(var(--accent-rgb) / 0.3)', backgroundColor: 'var(--accent-soft)' }}>
+              <tr className="border-b border-gray-200 bg-gray-50">
                 {/* Colonnes fixes (gelées à gauche) */}
-                <th className="px-3 py-2.5 text-left font-semibold text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(0)}>État</th>
-                <th className="px-3 py-2.5 text-left font-semibold text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(1)}>Céréale</th>
-                <th className="px-3 py-2.5 text-left font-semibold text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(2)}>N° Contrat</th>
-                <th className="px-3 py-2.5 text-left font-semibold text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(3)}>Fournisseur</th>
-                <th className="px-3 py-2.5 text-left font-semibold text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(4)}>N° Contrat V.</th>
-                <th className="px-3 py-2.5 text-left font-semibold text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(5)}>Agriculteur</th>
-                <th className="px-3 py-2.5 text-left font-semibold text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(6)}>Transporteur</th>
+                <th className="px-3 py-2.5 text-left font-semibold text-gray-500 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(0)}>État</th>
+                <th className="px-3 py-2.5 text-left font-semibold text-gray-500 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(1)}>Céréale</th>
+                <th className="px-3 py-2.5 text-left font-semibold text-gray-500 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(2)}>N° Contrat</th>
+                <th className="px-3 py-2.5 text-left font-semibold text-gray-500 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(3)}>Fournisseur</th>
+                <th className="px-3 py-2.5 text-left font-semibold text-gray-500 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(4)}>N° Contrat V.</th>
+                <th className="px-3 py-2.5 text-left font-semibold text-gray-500 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(5)}>Agriculteur</th>
+                <th className="px-3 py-2.5 text-left font-semibold text-gray-500 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(6)}>Transporteur</th>
                 {/* Colonnes mois (défilantes) */}
                 {moisRange.map(k => (
-                  <th key={k} className="px-2 py-2.5 text-center font-semibold text-gray-600 whitespace-nowrap">
+                  <th key={k} className={`px-2 py-2.5 text-center font-semibold whitespace-nowrap capitalize ${k === moisActuel ? 'text-accent bg-accent-soft' : 'text-gray-500 bg-gray-50'}`}>
                     {moisShort(k)}
                   </th>
                 ))}
@@ -479,8 +470,8 @@ export default function PlanningPage() {
                         </span>
                       )}
                       {etat === 'a_organiser' && (
-                        <span className="flex items-center gap-1 text-orange-600 font-semibold text-[11px]">
-                          <Clock size={14} className="text-orange-500 flex-shrink-0" />
+                        <span className="flex items-center gap-1 text-amber-700 font-semibold text-[11px]">
+                          <Clock size={14} className="text-amber-600 flex-shrink-0" />
                           À organiser
                         </span>
                       )}
@@ -493,17 +484,20 @@ export default function PlanningPage() {
                     </td>
                     {g.isFirstOfBlock && (
                       <>
-                        <td rowSpan={g.blockBuyerCount} className="px-3 py-2 font-medium text-gray-800 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(1, rowSty.backgroundColor, { borderBottom: '1px solid #F3F0EB' })}>{g.ca.produit?.nom ?? g.cv?.produit?.nom ?? '—'}</td>
+                        <td rowSpan={g.blockBuyerCount} className="px-3 py-2 font-medium text-gray-900 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(1, rowSty.backgroundColor, { borderBottom: '1px solid #F3F0EB' })} title={g.ca.produit?.nom ?? g.cv?.produit?.nom}>
+                          <span className="inline-block w-2 h-2 rounded-full mr-1.5 align-middle" style={{ backgroundColor: couleurCereale(g.ca.produit?.nom ?? g.cv?.produit?.nom).dot }} />
+                          {g.ca.produit?.nom ?? g.cv?.produit?.nom ?? '—'}
+                        </td>
                         <td rowSpan={g.blockBuyerCount} className="px-3 py-2 tabular-nums text-gray-700 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(2, rowSty.backgroundColor, { borderBottom: '1px solid #F3F0EB' })}>
                           {g.ca.id && g.ca.numero_contrat
-                            ? <Link href={`/contrats/${g.ca.id}`} className="font-semibold hover:underline" style={{ color: familleColor(g.ca.famille) }}>{g.ca.numero_contrat}</Link>
+                            ? <Link href={`/contrats/${g.ca.id}`} className="font-semibold hover:underline" style={{ color: g.ca.famille === 'negoce' ? '#7B2820' : '#8A5A00' }}>{g.ca.numero_contrat}</Link>
                             : (g.ca.numero_contrat ?? '—')
                           }
                           {typeof g.ca.quantite_totale === 'number' && (
                             <span className="text-gray-400 font-normal"> ({formatT(g.ca.quantite_totale)})</span>
                           )}
                           {g.blockBuyerCount > 1 && (
-                            <span className="ml-1.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-white text-[9px] font-bold align-middle" style={{ backgroundColor: 'var(--accent)' }} title={`${g.blockBuyerCount} acheteurs sur ce contrat`}>
+                            <span className="ml-1.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-white text-[9px] font-bold align-middle" style={{ backgroundColor: '#756C63' }} title={`${g.blockBuyerCount} acheteurs sur ce contrat`}>
                               {g.blockBuyerCount}
                             </span>
                           )}
@@ -531,8 +525,9 @@ export default function PlanningPage() {
                     <td className="px-3 py-2 text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(6, rowSty.backgroundColor)} title={transporteurLabel}>{transporteurLabel || '—'}</td>
                     {moisRange.map(k => {
                       const m = g.marks.get(k)
+                      const cc = couleurCereale(g.ca.produit?.nom ?? g.cv?.produit?.nom)
                       return (
-                        <td key={k} className="px-2 py-2 text-center">
+                        <td key={k} className={`px-2 py-2 text-center ${k === moisActuel ? 'bg-accent-soft/40' : ''}`}>
                           {m && m.nbRealisee > 0 ? (
                             <span
                               className="inline-flex items-center justify-center w-6 h-6 rounded font-bold text-white text-[11px]"
@@ -541,10 +536,10 @@ export default function PlanningPage() {
                             >✓</span>
                           ) : m && m.nbPlanifiee > 0 ? (
                             <span
-                              className="inline-flex items-center justify-center w-6 h-6 rounded font-bold text-white text-[11px]"
-                              style={{ backgroundColor: g.ca.famille === 'negoce' ? 'var(--accent)' : '#244A62' }}
+                              className="inline-flex items-center justify-center min-w-[24px] h-6 px-1 rounded font-bold text-[11px] tabular-nums"
+                              style={{ backgroundColor: cc.bg, color: cc.fg, boxShadow: `inset 0 0 0 1.5px ${cc.dot}` }}
                               title={`Planifiée — ${formatT(m.qtyPlanifiee)}${m.nbPlanifiee > 1 ? ` (${m.nbPlanifiee} livraisons)` : ''}`}
-                            >✕</span>
+                            >{Math.round(m.qtyPlanifiee)}</span>
                           ) : null}
                         </td>
                       )
@@ -554,11 +549,11 @@ export default function PlanningPage() {
               })}
             </tbody>
             <tfoot>
-              <tr className="border-t-2 border-gray-200" style={{ backgroundColor: '#f3f0ee' }}>
+              <tr className="border-t border-gray-200 bg-gray-50">
                 <td
                   colSpan={7}
-                  className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap"
-                  style={{ position: 'sticky', left: 0, zIndex: 1, backgroundColor: '#f3f0ee', borderRight: '2px solid #e4b5ad' }}
+                  className="px-3 py-2 text-xs font-semibold text-gray-700 whitespace-nowrap"
+                  style={{ position: 'sticky', left: 0, zIndex: 1, backgroundColor: '#FAF8F5', borderRight: '1px solid #D6CFC5', boxShadow: '4px 0 6px -4px rgba(28,25,23,.12)' }}
                 >
                   Total / mois
                 </td>
@@ -573,8 +568,8 @@ export default function PlanningPage() {
                         <span
                           className="text-xs font-bold px-1.5 py-0.5 rounded"
                           style={{
-                            backgroundColor: hasRealisee && !hasPlanifiee ? '#E8F1EA' : hasPlanifiee && !hasRealisee ? '#fde8e5' : '#fef9c3',
-                            color: hasRealisee && !hasPlanifiee ? '#2F6B3E' : hasPlanifiee && !hasRealisee ? 'var(--accent)' : '#854d0e',
+                            backgroundColor: hasRealisee && !hasPlanifiee ? '#E8F1EA' : hasPlanifiee && !hasRealisee ? '#F3F0EB' : '#FBF1DC',
+                            color: hasRealisee && !hasPlanifiee ? '#2F6B3E' : hasPlanifiee && !hasRealisee ? '#1C1917' : '#8A5A00',
                           }}
                         >
                           {formatT(tonnes)}
@@ -595,8 +590,8 @@ export default function PlanningPage() {
           const tonnesRealisees = realisees.reduce((s, r) => s + (r.quantite_reelle ?? 0), 0)
           const tonnesPlanifiees = planifiees.reduce((s, r) => s + (r.quantite_prevue ?? 0), 0)
           return (
-            <div className="flex items-center gap-6 px-4 py-3 border-t-2 border-gray-200 bg-gray-50 text-sm flex-wrap">
-              <span className="font-semibold text-gray-500 uppercase tracking-wide text-xs">Totaux ({filtered.length} livraisons)</span>
+            <div className="flex items-center gap-6 px-4 py-3 border-t border-gray-200 bg-white text-[13px] flex-wrap">
+              <span className="font-semibold text-gray-700">Totaux ({filtered.length} livraisons)</span>
               <span className="flex items-center gap-2">
                 <span className="inline-flex items-center justify-center w-5 h-5 rounded font-bold text-white text-[10px]" style={{ backgroundColor: '#2F6B3E' }}>✓</span>
                 <span className="text-gray-700">
@@ -606,10 +601,10 @@ export default function PlanningPage() {
               </span>
               <span className="text-gray-300">|</span>
               <span className="flex items-center gap-2">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded font-bold text-white text-[10px]" style={{ backgroundColor: 'var(--accent)' }}>✕</span>
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded font-bold text-[10px] bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-400">t</span>
                 <span className="text-gray-700">
-                  <strong style={{ color: 'var(--accent)' }}>{planifiees.length}</strong> planifiée{planifiees.length > 1 ? 's' : ''}
-                  <span className="ml-1.5 font-semibold" style={{ color: 'var(--accent)' }}>{formatT(tonnesPlanifiees)}</span>
+                  <strong className="text-gray-900">{planifiees.length}</strong> planifiée{planifiees.length > 1 ? 's' : ''}
+                  <span className="ml-1.5 font-semibold text-gray-900">{formatT(tonnesPlanifiees)}</span>
                 </span>
               </span>
               <span className="text-gray-300">|</span>
