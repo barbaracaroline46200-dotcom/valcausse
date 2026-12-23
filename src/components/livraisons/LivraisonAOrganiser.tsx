@@ -1,6 +1,8 @@
 'use client'
 import { useState } from 'react'
-import { Trash2, AlertTriangle } from 'lucide-react'
+import { Trash2, AlertTriangle, Check, ChevronDown, Phone, FileDown, Truck } from 'lucide-react'
+import { couleurCereale } from '@/lib/theme'
+import { cn } from '@/lib/utils'
 import { formatTonnes, formatMois } from '@/lib/annee-agricole'
 import AlerteNote from '@/components/ui/AlerteNote'
 
@@ -101,209 +103,210 @@ export default function LivraisonAOrganiser({ livraison: l, moisCourant, moisSui
     }
   }
 
+  const [ouvert, setOuvert] = useState(false)
+  const couleur = couleurCereale(produitNom)
+  const agriNom = [agriDest?.civilite, agriDest?.nom].filter(Boolean).join(' ') || (cv?.destination_silo ? (cv.silo_nom ?? 'Silo') : '—')
+  const souhait = dateSouhaitee ? new Date(dateSouhaitee).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) : semaineSouhaitee
+  const prevu = datePrevue ? new Date(datePrevue).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) : semainePrevue
+
+  const etapes = [
+    { n: 1, label: 'Agri', ok: step1ok },
+    { n: 2, label: 'PDF', ok: step2ok },
+    { n: 3, label: 'Transp.', ok: step3ok },
+  ]
+  const champ = 'h-8 rounded-md border border-gray-300 bg-white px-2 text-[13px] focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15'
+
   return (
-    <div className={`px-5 py-4 ${selected ? 'bg-orange-50/60' : isRetard ? 'bg-red-50/40' : isProchain ? 'bg-blue-50/40' : ''}`}>
-      {/* En-tête */}
-      <div className="flex items-start justify-between gap-4 mb-3">
-        <div className="flex items-center gap-3 flex-wrap">
-          {onToggleSelect && (
-            <input
-              type="checkbox"
-              checked={!!selected}
-              onChange={onToggleSelect}
-              className="w-4 h-4 cursor-pointer accent-orange-600 shrink-0"
-              title="Sélectionner pour un envoi groupé"
-            />
-          )}
-          <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full ${
-            isRetard ? 'bg-red-100 text-red-700' : isProchain ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'
-          }`}>{isRetard ? '⚠️ ' : isProchain ? '→ ' : ''}{formatMois(l.mois_prevu)}</span>
-          <span className="font-semibold text-gray-800">{produitNom}</span>
-          <span className="text-gray-500 text-sm">{origineLabel}</span>
-          <span className="text-gray-400">·</span>
-          <span className="text-sm font-medium" style={{ color: 'var(--accent)' }}>{formatTonnes(l.quantite_prevue)}</span>
-          <span className="text-gray-400">·</span>
-          <span className="text-sm text-gray-600">{[agriDest?.civilite, agriDest?.nom].filter(Boolean).join(' ') || '—'}</span>
-          <span className="text-gray-400">·</span>
-          <span className="text-sm text-gray-500">{transporteurEffectif?.nom ?? '—'}</span>
+    <div className={cn(selected ? 'bg-accent-soft/60' : isRetard ? 'bg-red-50/40' : '', step3ok && 'opacity-60')}>
+      {/* Ligne compacte */}
+      <div className="flex items-center gap-3 px-5 py-2.5 min-h-[56px]">
+        {onToggleSelect && (
+          <input
+            type="checkbox"
+            checked={!!selected}
+            onChange={onToggleSelect}
+            className="w-4 h-4 cursor-pointer accent-[var(--accent)] shrink-0"
+            aria-label="Sélectionner pour un envoi groupé"
+            title="Sélectionner pour un envoi groupé"
+          />
+        )}
+        <span className={cn('w-[86px] shrink-0', isRetard ? 'chip-danger' : isProchain ? 'chip-info' : 'chip-neutral', 'justify-center')}>
+          {formatMois(l.mois_prevu)}
+        </span>
+
+        <button onClick={() => setOuvert(o => !o)} aria-expanded={ouvert} className="flex-1 min-w-0 text-left grid grid-cols-[minmax(190px,1.6fr)_minmax(130px,1fr)_minmax(100px,0.7fr)] gap-4 items-center">
+          <span className="min-w-0">
+            <span className="flex items-center gap-2 text-sm font-semibold text-gray-900 truncate">
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: couleur.dot }} />
+              <span className="truncate">{produitNom}</span>
+              <span className="tabular-nums font-semibold text-gray-900 shrink-0">{formatTonnes(l.quantite_prevue)}</span>
+            </span>
+            <span className="block text-xs text-gray-500 truncate pl-4">{origineLabel}</span>
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[13px] text-gray-900 truncate">{agriNom}</span>
+            <span className="block text-xs text-gray-500 truncate">{souhait ? `souhaité ${souhait}` : 'pas de date souhaitée'}</span>
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[13px] text-gray-700 truncate">{transporteurEffectif?.nom ?? '—'}</span>
+            <span className="block text-xs text-gray-500 truncate">{prevu ? `prévu ${prevu}` : ' '}</span>
+          </span>
+        </button>
+
+        {/* Étapes 1-2-3 */}
+        <div className="hidden md:flex items-center shrink-0" aria-label="Avancement">
+          {etapes.map((e, i) => {
+            const actif = etapeActive === e.n
+            return (
+              <div key={e.n} className="flex items-center">
+                {i > 0 && <span className={cn('w-3 h-px', etapes[i - 1].ok ? 'bg-green-400' : 'bg-gray-300')} />}
+                <span
+                  title={['Agri contacté', 'PDF envoyé au transporteur', 'Transporteur confirmé'][i]}
+                  className={cn('inline-flex items-center gap-1 h-6 pl-1 pr-2 rounded-full text-[11px] font-semibold border',
+                    e.ok ? 'bg-green-100 text-green-700 border-green-200'
+                      : actif ? 'bg-accent text-white border-accent'
+                      : 'bg-white text-gray-500 border-gray-200')}
+                >
+                  <span className={cn('w-4 h-4 rounded-full flex items-center justify-center text-[10px]', e.ok ? 'bg-green-600 text-white' : actif ? 'bg-white/25' : 'bg-gray-100')}>
+                    {e.ok ? <Check size={10} strokeWidth={3} /> : e.n}
+                  </span>
+                  {e.label}
+                </span>
+              </div>
+            )
+          })}
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {ca && !achatActionnable && (
-            <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700" title={`Le contrat d'achat ${ca.numero_contrat} qui devait fournir ce reliquat est clos`}>
-              <AlertTriangle size={11} /> Source clôturée — à resourcer
-            </span>
-          )}
-          {ca?.famille === 'appro' && !l.numero_mise_a_disposition && (
-            <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700" title="N° de mise à disposition manquant — requis pour le transporteur">
-              <AlertTriangle size={11} /> N° MAD manquant
-            </span>
-          )}
-          <a href={lienContrat} className="text-xs text-accent hover:underline font-semibold">{numeroContratAffiche}</a>
-          {l.note_alerte && <AlerteNote note={l.note_alerte} size={14} />}
-          {ca?.note_alerte && <AlerteNote note={`Contrat : ${ca.note_alerte}`} size={14} />}
-          {isAdmin && onDelete && (
-            <button onClick={onDelete} className="text-gray-300 hover:text-red-500 transition-colors p-1 rounded" title="Supprimer la livraison">
-              <Trash2 size={14} />
+
+        {/* Action du moment */}
+        <div className="w-[150px] shrink-0 flex justify-end">
+          {etapeActive === 1 && (
+            <button onClick={toggleAgri} className="btn-secondary btn-sm">
+              <Phone size={13} /> Agri contacté
             </button>
           )}
+          {etapeActive === 2 && (
+            <a
+              href={`/api/pdf/transporteur?livraison_id=${l.id}`}
+              target="_blank" rel="noopener noreferrer"
+              onClick={() => { if (!pdf) { setPdf(true); patch({ pdf_envoye: true }) } }}
+              className="btn-primary btn-sm"
+            >
+              <FileDown size={13} /> PDF transporteur
+            </a>
+          )}
+          {etapeActive === 3 && (
+            <button onClick={toggleTransporteur} disabled={saving} className="btn-primary btn-sm">
+              <Truck size={13} /> {saving ? 'Passage en CMR…' : 'Confirmé'}
+            </button>
+          )}
+          {etapeActive === 0 && <span className="chip-ok">Confirmé → CMR</span>}
+        </div>
+
+        <div className="flex items-center justify-end gap-1 shrink-0 w-[96px]">
+          {ca && !achatActionnable && (
+            <span title={`Le contrat d'achat ${ca.numero_contrat} qui devait fournir ce reliquat est clos — à resourcer`} className="text-red-600"><AlertTriangle size={15} /></span>
+          )}
+          {ca?.famille === 'appro' && !l.numero_mise_a_disposition && (
+            <span title="N° de mise à disposition manquant — requis pour le transporteur" className="chip-warn">MAD</span>
+          )}
+          {l.note_alerte && <AlerteNote note={l.note_alerte} size={14} />}
+          {ca?.note_alerte && <AlerteNote note={`Contrat : ${ca.note_alerte}`} size={14} />}
+          <button onClick={() => setOuvert(o => !o)} aria-label={ouvert ? 'Replier le détail' : 'Déplier le détail'} aria-expanded={ouvert}
+            className="w-8 h-8 rounded-md flex items-center justify-center text-gray-500 hover:bg-gray-100">
+            <ChevronDown size={16} className={cn('transition-transform', ouvert && 'rotate-180')} />
+          </button>
         </div>
       </div>
 
-      {/* 3 étapes */}
-      <div className={`grid grid-cols-3 gap-3 ${step3ok ? 'opacity-50' : ''}`}>
-
-        {/* Étape 1 — Agri contacté */}
-        <div className={`rounded-lg p-3 border-2 transition-all ${
-          step1ok ? 'border-green-200 bg-green-50' :
-          etapeActive === 1 ? 'border-blue-400 bg-blue-50 shadow-sm' : 'border-gray-100 bg-gray-50'
-        }`}>
-          <div className="flex items-center gap-1.5 mb-2">
-            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${step1ok ? 'bg-green-500 text-white' : 'bg-blue-500 text-white'}`}>1</span>
-            <span className="text-xs font-semibold text-blue-700">📞 Agri contacté</span>
+      {/* Détail déplié : les 3 étapes complètes */}
+      {ouvert && (
+        <div className="px-5 pb-4 pl-[60px]">
+          <div className="flex items-center gap-3 text-xs text-gray-500 mb-2.5 flex-wrap">
+            <a href={lienContrat} className="font-semibold text-accent hover:underline">Contrat {numeroContratAffiche}</a>
+            {ca && !achatActionnable && <span className="chip-danger">Source clôturée — à resourcer</span>}
+            {ca?.famille === 'appro' && !l.numero_mise_a_disposition && <span className="chip-warn">N° MAD manquant</span>}
+            {isAdmin && onDelete && (
+              <button onClick={onDelete} className="ml-auto inline-flex items-center gap-1 text-gray-500 hover:text-red-600">
+                <Trash2 size={13} /> Supprimer la livraison
+              </button>
+            )}
           </div>
-          {agriDest?.telephone && (
-            <a href={`tel:${agriDest.telephone}`} className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline mb-2">
-              📞 {agriDest.telephone}
-            </a>
-          )}
-          <label className="flex items-center gap-2 cursor-pointer mb-2" onClick={e => e.stopPropagation()}>
-            <input
-              type="checkbox"
-              checked={agri}
-              onChange={toggleAgri}
-              className="w-4 h-4 cursor-pointer accent-blue-600"
-            />
-            <span className={`text-xs font-medium ${agri ? 'text-green-700' : 'text-gray-700'}`}>
-              {agri ? '✓ Agri contacté' : 'Agri contacté'}
-            </span>
-          </label>
-          <p className="text-xs text-gray-400 mb-1">Date ou semaine souhaitée :</p>
-          <div className="space-y-1">
-            <div className="flex items-center gap-1">
-              <span className="text-xs text-gray-400 w-12 shrink-0">Date :</span>
-              <input
-                type="date"
-                value={dateSouhaitee}
-                onChange={e => setDateSouhaitee(e.target.value)}
-                onBlur={e => saveDate('date_souhaitee', e.target.value)}
-                className="text-xs border border-gray-200 rounded px-1.5 py-0.5 flex-1 focus:outline-none focus:border-blue-400"
-              />
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="text-xs text-gray-400 w-12 shrink-0">Semaine :</span>
-              <input
-                type="text"
-                placeholder="ex: S23"
-                value={semaineSouhaitee}
-                onChange={e => setSemaineSouhaitee(e.target.value)}
-                onBlur={e => saveDate('semaine_souhaitee', e.target.value)}
-                className="text-xs border border-gray-200 rounded px-1.5 py-0.5 flex-1 focus:outline-none focus:border-blue-400"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Étape 2 — PDF transporteur */}
-        <div className={`rounded-lg p-3 border-2 transition-all ${
-          step2ok ? 'border-green-200 bg-green-50' :
-          etapeActive === 2 ? 'border-orange-400 bg-orange-50 shadow-sm' :
-          step1ok ? 'border-orange-100 bg-orange-50/30' : 'border-gray-100 bg-gray-50 opacity-50'
-        }`}>
-          <div className="flex items-center gap-1.5 mb-2">
-            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${step2ok ? 'bg-green-500 text-white' : etapeActive === 2 ? 'bg-orange-500 text-white' : 'bg-orange-100 text-orange-600'}`}>2</span>
-            <span className={`text-xs font-semibold ${etapeActive === 2 ? 'text-orange-700' : 'text-gray-700'}`}>📄 PDF transporteur</span>
-          </div>
-          {step1ok ? (
-            <div className="text-xs text-gray-600 space-y-2">
-              {(dateSouhaitee || semaineSouhaitee) && (
-                <p className="text-gray-400">Souhait agri : <strong className="text-gray-700">
-                  {dateSouhaitee ? new Date(dateSouhaitee).toLocaleDateString('fr-FR') : semaineSouhaitee}
-                </strong></p>
-              )}
-              <a
-                href={`/api/pdf/transporteur?livraison_id=${l.id}`}
-                target="_blank" rel="noopener noreferrer"
-                onClick={() => { if (!pdf) { setPdf(true); patch({ pdf_envoye: true }) } }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-white text-xs font-medium"
-                style={{ backgroundColor: pdf ? '#2F6B3E' : 'var(--accent)' }}>
-                {pdf ? '✓ PDF envoyé' : '📥 Télécharger PDF'}
-              </a>
-              <label className="flex items-center gap-2 cursor-pointer mt-1" onClick={e => e.stopPropagation()}>
-                <input
-                  type="checkbox"
-                  checked={pdf}
-                  onChange={togglePdf}
-                  className="w-4 h-4 cursor-pointer accent-orange-600"
-                />
-                <span className={`text-xs ${pdf ? 'text-green-700' : 'text-gray-500'}`}>
-                  {pdf ? '✓ Demande envoyée' : 'Demande envoyée'}
-                </span>
-              </label>
-            </div>
-          ) : (
-            <p className="text-xs text-gray-400">Compléter l'étape 1 d'abord</p>
-          )}
-        </div>
-
-        {/* Étape 3 — Transporteur confirmé */}
-        <div className={`rounded-lg p-3 border-2 transition-all ${
-          step3ok ? 'border-green-200 bg-green-50' :
-          etapeActive === 3 ? 'border-green-400 bg-green-50 shadow-sm' :
-          step1ok ? 'border-green-100 bg-green-50/30' : 'border-gray-100 bg-gray-50 opacity-50'
-        }`}>
-          <div className="flex items-center gap-1.5 mb-2">
-            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${step3ok ? 'bg-green-500 text-white' : etapeActive === 3 ? 'bg-green-500 text-white' : 'bg-green-100 text-green-700'}`}>3</span>
-            <span className={`text-xs font-semibold ${etapeActive === 3 ? 'text-green-700' : 'text-gray-700'}`}>🚛 Transporteur confirmé</span>
-          </div>
-          {transporteurEffectif?.telephone && (
-            <a href={`tel:${transporteurEffectif.telephone}`} className="inline-flex items-center gap-1 text-xs text-accent hover:underline mb-2 font-semibold">
-              📞 {transporteurEffectif.telephone}
-            </a>
-          )}
-          {step1ok ? (
-            <>
-              <label className="flex items-center gap-2 cursor-pointer mb-2" onClick={e => e.stopPropagation()}>
-                <input
-                  type="checkbox"
-                  checked={transporteur}
-                  onChange={toggleTransporteur}
-                  disabled={saving}
-                  className="w-4 h-4 cursor-pointer accent-green-600 disabled:opacity-50"
-                />
-                <span className={`text-xs font-medium ${transporteur ? 'text-green-700' : 'text-gray-700'}`}>
-                  {saving ? '⏳ Passage en CMR…' : transporteur ? '✓ Confirmé → CMR' : 'Transporteur confirmé'}
-                </span>
-              </label>
-              <p className="text-xs text-gray-400 mb-1">Date <strong>ou</strong> semaine :</p>
-              <div className="space-y-1">
-                <div className="flex items-center gap-1">
-                  <span className="text-xs text-gray-400 w-12 shrink-0">Date :</span>
-                  <input
-                    type="date"
-                    value={datePrevue}
-                    onChange={e => setDatePrevue(e.target.value)}
-                    onBlur={e => saveDate('date_prevue', e.target.value)}
-                    className="text-xs border border-gray-200 rounded px-1.5 py-0.5 flex-1 focus:outline-none focus:border-green-400"
-                  />
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="text-xs text-gray-400 w-12 shrink-0">Semaine :</span>
-                  <input
-                    type="text"
-                    placeholder="ex: S23"
-                    value={semainePrevue}
-                    onChange={e => setSemainePrevue(e.target.value)}
-                    onBlur={e => saveDate('semaine_prevue', e.target.value)}
-                    className="text-xs border border-gray-200 rounded px-1.5 py-0.5 flex-1 focus:outline-none focus:border-green-400"
-                  />
-                </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {/* Étape 1 */}
+            <div className={cn('rounded-lg border p-3 space-y-2', step1ok ? 'border-green-200 bg-green-50/50' : etapeActive === 1 ? 'border-accent/40 bg-white' : 'border-gray-200 bg-white')}>
+              <div className="flex items-center justify-between">
+                <span className="text-[13px] font-semibold text-gray-900">1 · Agriculteur contacté</span>
+                {agriDest?.telephone && (
+                  <a href={`tel:${agriDest.telephone}`} className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
+                    <Phone size={12} /> {agriDest.telephone}
+                  </a>
+                )}
               </div>
-            </>
-          ) : (
-            <p className="text-xs text-gray-400">Compléter l'étape 1 d'abord</p>
-          )}
+              <label className="flex items-center gap-2 cursor-pointer text-[13px] text-gray-700">
+                <input type="checkbox" checked={agri} onChange={toggleAgri} className="w-4 h-4 accent-[var(--accent)]" />
+                Agri contacté
+              </label>
+              <div className="grid grid-cols-[64px_1fr] gap-1.5 items-center text-xs text-gray-500">
+                <span>Date</span>
+                <input type="date" value={dateSouhaitee} onChange={e => setDateSouhaitee(e.target.value)} onBlur={e => saveDate('date_souhaitee', e.target.value)} className={champ} />
+                <span>ou semaine</span>
+                <input type="text" placeholder="ex : S23" value={semaineSouhaitee} onChange={e => setSemaineSouhaitee(e.target.value)} onBlur={e => saveDate('semaine_souhaitee', e.target.value)} className={champ} />
+              </div>
+            </div>
+
+            {/* Étape 2 */}
+            <div className={cn('rounded-lg border p-3 space-y-2', step2ok ? 'border-green-200 bg-green-50/50' : etapeActive === 2 ? 'border-accent/40 bg-white' : 'border-gray-200 bg-white', !step1ok && 'opacity-60')}>
+              <span className="block text-[13px] font-semibold text-gray-900">2 · PDF au transporteur</span>
+              {step1ok ? (
+                <>
+                  <a
+                    href={`/api/pdf/transporteur?livraison_id=${l.id}`}
+                    target="_blank" rel="noopener noreferrer"
+                    onClick={() => { if (!pdf) { setPdf(true); patch({ pdf_envoye: true }) } }}
+                    className={pdf ? 'btn-secondary btn-sm' : 'btn-primary btn-sm'}
+                  >
+                    <FileDown size={13} /> {pdf ? 'Retélécharger le PDF' : 'Télécharger le PDF'}
+                  </a>
+                  <label className="flex items-center gap-2 cursor-pointer text-[13px] text-gray-700">
+                    <input type="checkbox" checked={pdf} onChange={togglePdf} className="w-4 h-4 accent-[var(--accent)]" />
+                    Demande envoyée
+                  </label>
+                </>
+              ) : (
+                <p className="text-xs text-gray-500">Compléter l&apos;étape 1 d&apos;abord</p>
+              )}
+            </div>
+
+            {/* Étape 3 */}
+            <div className={cn('rounded-lg border p-3 space-y-2', step3ok ? 'border-green-200 bg-green-50/50' : etapeActive === 3 ? 'border-accent/40 bg-white' : 'border-gray-200 bg-white', !step1ok && 'opacity-60')}>
+              <div className="flex items-center justify-between">
+                <span className="text-[13px] font-semibold text-gray-900">3 · Transporteur confirmé</span>
+                {transporteurEffectif?.telephone && (
+                  <a href={`tel:${transporteurEffectif.telephone}`} className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
+                    <Phone size={12} /> {transporteurEffectif.telephone}
+                  </a>
+                )}
+              </div>
+              {step1ok ? (
+                <>
+                  <label className="flex items-center gap-2 cursor-pointer text-[13px] text-gray-700">
+                    <input type="checkbox" checked={transporteur} onChange={toggleTransporteur} disabled={saving} className="w-4 h-4 accent-[var(--accent)] disabled:opacity-50" />
+                    {saving ? 'Passage en CMR…' : transporteur ? 'Confirmé → CMR' : 'Transporteur confirmé'}
+                  </label>
+                  <div className="grid grid-cols-[64px_1fr] gap-1.5 items-center text-xs text-gray-500">
+                    <span>Date</span>
+                    <input type="date" value={datePrevue} onChange={e => setDatePrevue(e.target.value)} onBlur={e => saveDate('date_prevue', e.target.value)} className={champ} />
+                    <span>ou semaine</span>
+                    <input type="text" placeholder="ex : S23" value={semainePrevue} onChange={e => setSemainePrevue(e.target.value)} onBlur={e => saveDate('semaine_prevue', e.target.value)} className={champ} />
+                  </div>
+                </>
+              ) : (
+                <p className="text-xs text-gray-500">Compléter l&apos;étape 1 d&apos;abord</p>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }
