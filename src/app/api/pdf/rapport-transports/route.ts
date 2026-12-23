@@ -9,9 +9,9 @@ import { PDFDocument, PDFPage, PDFFont, rgb, StandardFonts } from 'pdf-lib'
 
 const brun = rgb(0.482, 0.157, 0.125)
 const or = rgb(0.784, 0.580, 0.102)
-const gray = rgb(0.4, 0.4, 0.4)
-const black = rgb(0, 0, 0)
-const red = rgb(0.792, 0.149, 0.149)
+const gray = rgb(0.459, 0.424, 0.388)
+const black = rgb(0.110, 0.098, 0.090)
+const red = rgb(0.659, 0.157, 0.118)
 
 function hexToRgb(hex: string) {
   const n = parseInt(hex.replace('#', ''), 16)
@@ -81,7 +81,7 @@ export async function GET(req: NextRequest) {
   }
 
   function drawHeader() {
-    page.drawRectangle({ x: 0, y: y - 15, width: PAGE_W, height: 75, color: rgb(0.992, 0.961, 0.953) })
+    page.drawRectangle({ x: 0, y: y - 15, width: PAGE_W, height: 75, color: rgb(0.965, 0.925, 0.914) })
     page.drawRectangle({ x: 0, y: y - 15, width: 6, height: 75, color: brun })
     page.drawText('VALCAUSSE', { x: 28, y, font: fontBold, size: 22, color: brun })
     page.drawText('coopérative agricole', { x: 28, y: y - 18, font, size: 10, color: or })
@@ -125,7 +125,7 @@ export async function GET(req: NextRequest) {
     y -= 4
     page.drawText(title, { x: 50, y, font: fontBold, size: 11, color: brun })
     y -= 8
-    page.drawLine({ start: { x: 50, y }, end: { x: PAGE_W - 50, y }, thickness: 0.5, color: rgb(0.85, 0.85, 0.85) })
+    page.drawLine({ start: { x: 50, y }, end: { x: PAGE_W - 50, y }, thickness: 0.5, color: rgb(0.839, 0.812, 0.773) })
     y -= 16
     if (subtitle) {
       page.drawText(subtitle, { x: 50, y, font, size: 8, color: gray })
@@ -150,7 +150,7 @@ export async function GET(req: NextRequest) {
     ensureSpace(20)
     COLS_LIVRAISON.forEach(c => page.drawText(c.label, { x: c.x, y, font: fontBold, size: 8.5, color: gray }))
     y -= 12
-    page.drawLine({ start: { x: 50, y: y + 4 }, end: { x: PAGE_W - 50, y: y + 4 }, thickness: 0.5, color: rgb(0.88, 0.88, 0.88) })
+    page.drawLine({ start: { x: 50, y: y + 4 }, end: { x: PAGE_W - 50, y: y + 4 }, thickness: 0.5, color: rgb(0.906, 0.886, 0.855) })
     y -= 4
   }
 
@@ -249,7 +249,7 @@ export async function GET(req: NextRequest) {
     // Séparateur avant la colonne Notes, vierge pour annotation manuscrite
     page.drawLine({
       start: { x: 690, y: y + 6 }, end: { x: 690, y: y - rowHeight + 6 },
-      thickness: 0.4, color: rgb(0.85, 0.85, 0.85),
+      thickness: 0.4, color: rgb(0.839, 0.812, 0.773),
     })
 
     COLS_LIVRAISON.forEach(c => {
@@ -328,7 +328,7 @@ export async function GET(req: NextRequest) {
     ensureSpace(20)
     COLS_ALERTE.forEach(c => page.drawText(c.label, { x: c.x, y, font: fontBold, size: 8.5, color: gray }))
     y -= 12
-    page.drawLine({ start: { x: 50, y: y + 4 }, end: { x: PAGE_W - 50, y: y + 4 }, thickness: 0.5, color: rgb(0.88, 0.88, 0.88) })
+    page.drawLine({ start: { x: 50, y: y + 4 }, end: { x: PAGE_W - 50, y: y + 4 }, thickness: 0.5, color: rgb(0.906, 0.886, 0.855) })
     y -= 4
     for (const c of nonPlanifiees as LigneNonPlanifiee[]) {
       const values: Record<string, string> = {

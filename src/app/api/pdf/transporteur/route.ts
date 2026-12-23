@@ -46,14 +46,14 @@ export async function GET(req: NextRequest) {
   // Couleurs Valcausse officielles
   const brun = rgb(0.482, 0.157, 0.125)   // #7B2820
   const or   = rgb(0.784, 0.580, 0.102)   // #C8941A
-  const bleu = rgb(0.267, 0.541, 0.710)   // #448ab5
-  const gray = rgb(0.4, 0.4, 0.4)
-  const black = rgb(0, 0, 0)
+  const bleu = rgb(0.176, 0.357, 0.471)   // #448ab5
+  const gray = rgb(0.459, 0.424, 0.388)
+  const black = rgb(0.110, 0.098, 0.090)
 
   let y = height - 50
 
   // Header — fond brun Valcausse
-  page.drawRectangle({ x: 0, y: y - 15, width, height: 75, color: rgb(0.992, 0.961, 0.953) })
+  page.drawRectangle({ x: 0, y: y - 15, width, height: 75, color: rgb(0.965, 0.925, 0.914) })
   page.drawRectangle({ x: 0, y: y - 15, width: 6, height: 75, color: brun })
 
   // Logo texte
@@ -76,7 +76,7 @@ export async function GET(req: NextRequest) {
   row('Quantité prévue', `${liv.quantite_prevue ?? '—'} tonnes`, true)
   y -= 5
 
-  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.9, 0.9, 0.9) })
+  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.906, 0.886, 0.855) })
   y -= 15
 
   const souhaitAgri = liv.date_souhaitee
@@ -87,7 +87,7 @@ export async function GET(req: NextRequest) {
   row('Période souhaitée (agri)', souhaitAgri)
   y -= 5
 
-  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.9, 0.9, 0.9) })
+  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.906, 0.886, 0.855) })
   y -= 15
 
   // Fournisseur (ou origine, pour une vente directe départ silo sans contrat d'achat)
@@ -111,7 +111,7 @@ export async function GET(req: NextRequest) {
   }
   y -= 5
 
-  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.9, 0.9, 0.9) })
+  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.906, 0.886, 0.855) })
   y -= 15
 
   // Lieu d'enlèvement (texte libre multiligne)
@@ -132,7 +132,7 @@ export async function GET(req: NextRequest) {
   })
   y -= 5
 
-  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.9, 0.9, 0.9) })
+  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.906, 0.886, 0.855) })
   y -= 15
 
   // Destination
@@ -150,7 +150,7 @@ export async function GET(req: NextRequest) {
   // Note transport agriculteur
   if (agriculteur?.note_transport) {
     y -= 10
-    page.drawRectangle({ x: 50, y: y - 8, width: width - 100, height: 20 + Math.ceil(agriculteur.note_transport.length / 60) * 16, color: rgb(1, 0.973, 0.882) })
+    page.drawRectangle({ x: 50, y: y - 8, width: width - 100, height: 20 + Math.ceil(agriculteur.note_transport.length / 60) * 16, color: rgb(0.984, 0.945, 0.863) })
     page.drawText('! NOTE TRANSPORT', { x: 55, y, font: fontBold, size: 9, color: or })
     y -= 16
     const noteLines = agriculteur.note_transport.split('\n').flatMap((line: string) => {
@@ -182,7 +182,7 @@ export async function GET(req: NextRequest) {
     '  ET au site de dechargement (benne, citerne, dimensions, acces...).',
   ]
   const noteBlockHeight = noteLines.length * 16 + 24
-  page.drawRectangle({ x: 50, y: y - noteBlockHeight + 16, width: width - 100, height: noteBlockHeight, color: rgb(1, 0.941, 0.902) })
+  page.drawRectangle({ x: 50, y: y - noteBlockHeight + 16, width: width - 100, height: noteBlockHeight, color: rgb(0.984, 0.906, 0.827) })
   page.drawRectangle({ x: 50, y: y - noteBlockHeight + 16, width: 5, height: noteBlockHeight, color: brun })
   noteLines.forEach((line, i) => {
     const isTitle = i === 0

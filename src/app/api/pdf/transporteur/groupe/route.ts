@@ -50,12 +50,12 @@ export async function GET(req: NextRequest) {
 
   const brun = rgb(0.482, 0.157, 0.125)
   const or   = rgb(0.784, 0.580, 0.102)
-  const gray = rgb(0.4, 0.4, 0.4)
-  const black = rgb(0, 0, 0)
+  const gray = rgb(0.459, 0.424, 0.388)
+  const black = rgb(0.110, 0.098, 0.090)
 
   let y = height - 50
 
-  page.drawRectangle({ x: 0, y: y - 15, width, height: 75, color: rgb(0.992, 0.961, 0.953) })
+  page.drawRectangle({ x: 0, y: y - 15, width, height: 75, color: rgb(0.965, 0.925, 0.914) })
   page.drawRectangle({ x: 0, y: y - 15, width: 6, height: 75, color: brun })
   page.drawText('VALCAUSSE', { x: 28, y, font: fontBold, size: 22, color: brun })
   page.drawText('coopérative agricole', { x: 28, y: y - 18, font, size: 10, color: or })
@@ -75,7 +75,7 @@ export async function GET(req: NextRequest) {
   row(`${livs.length} livraisons`, `soit ${totalTonnes.toLocaleString('fr-FR')} tonnes au total`, true)
   y -= 5
 
-  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.9, 0.9, 0.9) })
+  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.906, 0.886, 0.855) })
   y -= 15
 
   page.drawText('FOURNISSEUR', { x: 50, y, font: fontBold, size: 10, color: brun })
@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
   }
   y -= 5
 
-  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.9, 0.9, 0.9) })
+  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.906, 0.886, 0.855) })
   y -= 15
 
   page.drawText('LIEU D\'ENLÈVEMENT', { x: 50, y, font: fontBold, size: 10, color: brun })
@@ -107,7 +107,7 @@ export async function GET(req: NextRequest) {
   })
   y -= 10
 
-  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.9, 0.9, 0.9) })
+  page.drawLine({ start: { x: 50, y }, end: { x: width - 50, y }, thickness: 0.5, color: rgb(0.906, 0.886, 0.855) })
   y -= 15
 
   // Détail des livraisons
@@ -119,7 +119,7 @@ export async function GET(req: NextRequest) {
   page.drawText('Quantité', { x: colX.qte, y, font: fontBold, size: 9, color: gray })
   page.drawText('Destination', { x: colX.dest, y, font: fontBold, size: 9, color: gray })
   y -= 14
-  page.drawLine({ start: { x: 50, y: y + 4 }, end: { x: width - 50, y: y + 4 }, thickness: 0.5, color: rgb(0.85, 0.85, 0.85) })
+  page.drawLine({ start: { x: 50, y: y + 4 }, end: { x: width - 50, y: y + 4 }, thickness: 0.5, color: rgb(0.839, 0.812, 0.773) })
 
   for (const l of livs) {
     const periode = l.date_souhaitee
@@ -140,7 +140,7 @@ export async function GET(req: NextRequest) {
   }
 
   y -= 6
-  page.drawLine({ start: { x: 50, y: y + 4 }, end: { x: width - 50, y: y + 4 }, thickness: 0.5, color: rgb(0.85, 0.85, 0.85) })
+  page.drawLine({ start: { x: 50, y: y + 4 }, end: { x: width - 50, y: y + 4 }, thickness: 0.5, color: rgb(0.839, 0.812, 0.773) })
   y -= 14
   page.drawText('TOTAL', { x: colX.periode, y, font: fontBold, size: 10, color: brun })
   page.drawText(`${totalTonnes.toLocaleString('fr-FR')} t`, { x: colX.qte, y, font: fontBold, size: 10, color: brun })
@@ -159,7 +159,7 @@ export async function GET(req: NextRequest) {
     '  ET a chaque site de dechargement (benne, citerne, dimensions, acces...).',
   ]
   const noteBlockHeight = noteLines.length * 16 + 24
-  page.drawRectangle({ x: 50, y: y - noteBlockHeight + 16, width: width - 100, height: noteBlockHeight, color: rgb(1, 0.941, 0.902) })
+  page.drawRectangle({ x: 50, y: y - noteBlockHeight + 16, width: width - 100, height: noteBlockHeight, color: rgb(0.984, 0.906, 0.827) })
   page.drawRectangle({ x: 50, y: y - noteBlockHeight + 16, width: 5, height: noteBlockHeight, color: brun })
   noteLines.forEach((line, i) => {
     const isTitle = i === 0
