@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, CalendarDays } from 'lucide-react'
 import { couleurCereale } from '@/lib/theme'
 
 const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
@@ -172,32 +172,28 @@ export default function CalendrierLivraisons() {
     : `${formatDateCourte(startDate)} — ${formatDateCourte(endDate)} ${endDate.getFullYear()}`
 
   return (
-    <div className="card overflow-hidden">
+    <div className="card-section overflow-hidden">
       {/* Header */}
-      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between"
-           style={{ backgroundColor: 'var(--accent-soft)' }}>
+      <div className="card-header justify-between flex-wrap">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white text-lg"
-               style={{ backgroundColor: 'var(--accent)' }}>📅</div>
-          <div>
-            <h2 className="font-bold" style={{ color: '#3a1e1a' }}>Calendrier des livraisons</h2>
-            <p className="text-xs" style={{ color: 'var(--accent)', opacity: 0.7 }}>Vue 2 semaines — planifiées et réalisées</p>
-          </div>
+          <CalendarDays size={16} className="text-gray-500" />
+          <h2 className="card-title">Calendrier des livraisons</h2>
+          <span className="text-[13px] text-gray-500">2 semaines · planifiées et réalisées</span>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={prev} className="p-1.5 rounded-lg hover:bg-white border border-gray-200 transition-colors">
+          <button onClick={prev} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-50 border border-gray-200 transition-colors">
             <ChevronLeft size={16} className="text-gray-600" />
           </button>
-          <span className="font-bold text-sm w-52 text-center capitalize" style={{ color: 'var(--accent)' }}>
+          <span className="font-semibold text-sm w-52 text-center capitalize text-gray-900 tabular-nums">
             {labelPeriode}
           </span>
-          <button onClick={next} className="p-1.5 rounded-lg hover:bg-white border border-gray-200 transition-colors">
+          <button onClick={next} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-50 border border-gray-200 transition-colors">
             <ChevronRight size={16} className="text-gray-600" />
           </button>
           {!isCurrentWindow && (
             <button
               onClick={() => setStartDate(getLundiDeLaSemaine(now))}
-              className="ml-1 px-2.5 py-1 rounded-lg border border-gray-200 text-xs font-medium text-gray-600 hover:bg-white transition-colors"
+              className="btn-secondary btn-sm ml-1"
             >
               Aujourd'hui
             </button>
@@ -263,7 +259,7 @@ export default function CalendrierLivraisons() {
                              className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium hover:opacity-80 transition-opacity"
                              style={{ backgroundColor: c.bg, color: c.text, border: `1px solid ${c.border}` }}
                              title={`${l.produit} · ${l.numero_contrat} · ${l.agriculteur} · ${l.transporteur}`}>
-                            📦 {l.produit.split(' ')[0]} · {l.numero_contrat} · {l.agriculteur !== '—' ? l.agriculteur : ''} · {l.semaine_prevue}
+                            {l.produit.split(' ')[0]} · {l.numero_contrat} · {l.agriculteur !== '—' ? l.agriculteur : ''} · {l.semaine_prevue}
                           </a>
                         )
                       })}
@@ -314,8 +310,8 @@ export default function CalendrierLivraisons() {
 
           {/* Livraisons en retard */}
           {livsEnRetard.length > 0 && (
-            <div className="mt-3 border-2 border-red-300 rounded-lg p-3 bg-red-50">
-              <p className="text-xs font-semibold text-red-600 mb-2">⚠️ Livraisons en retard — prévues sur des mois passés</p>
+            <div className="mt-3 border border-red-200 rounded-lg p-3 bg-red-50/60">
+              <p className="text-xs font-semibold text-red-600 mb-2">Livraisons en retard — prévues sur des mois passés</p>
               <div className="flex flex-wrap gap-2">
                 {livsEnRetard.map(l => {
                   const c = getCouleur(l.produit, l.type)
@@ -361,7 +357,7 @@ function NonFixees({ livraisons, getCouleur }: { livraisons: any[]; getCouleur: 
         className="w-full flex items-center justify-between px-3 py-2 hover:bg-gray-50 transition-colors text-left"
       >
         <span className="text-xs font-semibold text-gray-500 flex items-center gap-1.5">
-          📌 Livraisons du mois — date non encore fixée
+          Livraisons du mois — date non encore fixée
           <span className="ml-1 px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 text-[11px] font-bold">{livraisons.length}</span>
         </span>
         {ouvert ? <ChevronUp size={14} className="text-gray-400 flex-shrink-0" /> : <ChevronDown size={14} className="text-gray-400 flex-shrink-0" />}

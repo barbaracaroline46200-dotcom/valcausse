@@ -76,7 +76,7 @@ function MultiSelect({
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
-        className={`input text-sm py-1.5 flex items-center gap-1 w-44 justify-between ${selected.length > 0 ? 'border-orange-400 bg-orange-50' : ''}`}
+        className={`input flex items-center gap-1 w-44 justify-between ${selected.length > 0 ? 'border-orange-400 bg-orange-50' : ''}`}
       >
         <span className="truncate text-left flex-1" style={{ color: selected.length > 0 ? '#A8571A' : undefined }}>
           {label2}
@@ -204,17 +204,17 @@ export default function RapportTransportsPage() {
     <div className="space-y-4 pb-10">
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold" style={{ color: BRUN }}>Rapport transports</h1>
-          <p className="text-gray-500 text-sm mt-0.5">Réalisés, en attente et non planifiés sur une période — vue imprimable</p>
+          <h1 className="page-title">Rapport transports</h1>
+          <p className="page-subtitle">Réalisés, en attente et non planifiés sur une période — vue imprimable</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 text-sm text-gray-500">
             <CalendarRange size={16} />
             Du
           </div>
-          <input type="date" className="input text-sm py-1.5 w-40" value={dateDebut} onChange={e => onChangeDebut(e.target.value)} />
+          <input type="date" className="input w-40" value={dateDebut} onChange={e => onChangeDebut(e.target.value)} />
           <span className="text-sm text-gray-500">au</span>
-          <input type="date" className="input text-sm py-1.5 w-40" value={dateFin} onChange={e => onChangeFin(e.target.value)} />
+          <input type="date" className="input w-40" value={dateFin} onChange={e => onChangeFin(e.target.value)} />
           <a
             href={pdfHref}
             target="_blank"
@@ -231,11 +231,11 @@ export default function RapportTransportsPage() {
       {/* Filtres */}
       <div className="flex items-center gap-2 flex-wrap">
         <MultiSelect label="Toutes céréales" options={produits} selected={filtreProduits} onChange={setFiltreProduits} />
-        <select value={filtreFournisseur} onChange={e => setFiltreFournisseur(e.target.value)} className="input text-sm py-1.5 w-44">
+        <select value={filtreFournisseur} onChange={e => setFiltreFournisseur(e.target.value)} className="input w-44">
           <option value="">Tous fournisseurs</option>
           {fournisseurs.map(f => <option key={f} value={f}>{f}</option>)}
         </select>
-        <select value={filtreAgriculteur} onChange={e => setFiltreAgriculteur(e.target.value)} className="input text-sm py-1.5 w-48">
+        <select value={filtreAgriculteur} onChange={e => setFiltreAgriculteur(e.target.value)} className="input w-48">
           <option value="">Tous agriculteurs</option>
           {agriculteurs.map(a => <option key={a} value={a}>{a}</option>)}
         </select>
@@ -244,9 +244,9 @@ export default function RapportTransportsPage() {
           placeholder="N° de contrat..."
           value={filtreContrat}
           onChange={e => setFiltreContrat(e.target.value)}
-          className="input text-sm py-1.5 w-40"
+          className="input w-40"
         />
-        <select value={filtreStatut} onChange={e => setFiltreStatut(e.target.value as FiltresRapport['statut'])} className="input text-sm py-1.5 w-44">
+        <select value={filtreStatut} onChange={e => setFiltreStatut(e.target.value as FiltresRapport['statut'])} className="input w-44">
           <option value="">Tous statuts</option>
           {NIVEAUX.map(n => <option key={n.key} value={n.key}>{n.label}</option>)}
         </select>

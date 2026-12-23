@@ -141,7 +141,7 @@ export default function AjouterLivraisonModal({ contrat, onClose, onSaved }: Pro
                 ? transporteurs.find(t => t.id === form.transporteur_id)
                 : contrat.transporteur
               return t?.telephone
-                ? <a href={`tel:${t.telephone}`} className="mt-1 flex items-center gap-1 text-xs text-accent hover:underline font-semibold">📞 {t.telephone}</a>
+                ? <a href={`tel:${t.telephone}`} className="mt-1 flex items-center gap-1 text-xs text-accent hover:underline font-semibold">{t.telephone}</a>
                 : null
             })()}
           </div>

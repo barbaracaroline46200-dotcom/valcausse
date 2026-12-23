@@ -252,7 +252,7 @@ export default function NouveauContratModal({ onClose, onSaved }: Props) {
                   <label className="label text-xs mb-0.5">Mois *</label>
                   <input
                     type="month"
-                    className="input py-1.5 text-sm"
+                    className="input"
                     value={l.mois}
                     onChange={e => updateLivraison(i, 'mois', e.target.value)}
                     required={false}
@@ -263,7 +263,7 @@ export default function NouveauContratModal({ onClose, onSaved }: Props) {
                   <input
                     type="number"
                     step="0.001"
-                    className="input py-1.5 text-sm"
+                    className="input"
                     value={l.quantite}
                     placeholder="Ex : 200"
                     onChange={e => updateLivraison(i, 'quantite', e.target.value)}

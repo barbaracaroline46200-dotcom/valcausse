@@ -95,16 +95,15 @@ export default function CmrPage() {
     <div className="space-y-6 pb-10">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#A8281E' }}>
-            <FileWarning size={22} />
+          <h1 className="page-title">
             CMR en attente
             {cmr.length > 0 && (
-              <span className="ml-2 min-w-[24px] h-6 px-2 rounded-full text-white text-sm font-bold flex items-center justify-center bg-red-600">
+              <span className="min-w-[28px] h-7 px-2 rounded-md text-sm font-semibold flex items-center justify-center bg-red-100 text-red-600 tabular-nums">
                 {hasFiltres ? `${cmrFiltres.length}/${cmr.length}` : cmr.length}
               </span>
             )}
           </h1>
-          <p className="text-gray-500 text-sm mt-0.5">Cliquer sur une ligne pour saisir le CMR / BA</p>
+          <p className="page-subtitle">Cliquer sur une ligne pour saisir le CMR / BA</p>
         </div>
       </div>
 
@@ -112,14 +111,14 @@ export default function CmrPage() {
       <div className="flex gap-1 border-b border-gray-200">
         {([
           { key: 'normal',      label: 'Livraisons',        count: cmrNormal.length,    color: '#A8281E', desc: 'CMR manquant' },
-          { key: 'negoce_silo', label: 'Silo Négoce',       count: cmrNegoSilo.length,  color: 'var(--accent)', desc: 'BA manquant' },
+          { key: 'negoce_silo', label: 'Silo Négoce',       count: cmrNegoSilo.length,  color: '#7B2820', desc: 'BA manquant' },
           { key: 'appro_gare',  label: 'Silo gare Appro',   count: cmrApproGare.length, color: '#A86F10', desc: 'CMR manquant' },
         ] as const).map(tab => (
           <button
             key={tab.key}
             onClick={() => { setOnglet(tab.key); setFiltTransporteur(''); setFiltFournisseur(''); setFiltProduit(''); setFiltAgriculteur('') }}
             className={`flex items-center gap-2 px-5 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-              onglet === tab.key ? 'border-current' : 'border-transparent text-gray-400 hover:text-gray-600'
+              onglet === tab.key ? 'border-current font-semibold' : 'border-transparent text-gray-500 hover:text-gray-900'
             }`}
             style={onglet === tab.key ? { color: tab.color } : {}}
           >
@@ -143,25 +142,25 @@ export default function CmrPage() {
         </p>
         {listeActive.length > 0 && (
           <div className="flex gap-2 flex-wrap items-center">
-            <select value={filtTransporteur} onChange={e => setFiltTransporteur(e.target.value)} className="input text-sm py-1.5 w-40">
+            <select value={filtTransporteur} onChange={e => setFiltTransporteur(e.target.value)} className="input w-40">
               <option value="">Tous transporteurs</option>
               {(transporteurs as string[]).map(t => <option key={t} value={t}>{t}</option>)}
             </select>
-            <select value={filtFournisseur} onChange={e => setFiltFournisseur(e.target.value)} className="input text-sm py-1.5 w-40">
+            <select value={filtFournisseur} onChange={e => setFiltFournisseur(e.target.value)} className="input w-40">
               <option value="">Tous fournisseurs</option>
               {(fournisseurs as string[]).map(f => <option key={f} value={f}>{f}</option>)}
             </select>
-            <select value={filtProduit} onChange={e => setFiltProduit(e.target.value)} className="input text-sm py-1.5 w-40">
+            <select value={filtProduit} onChange={e => setFiltProduit(e.target.value)} className="input w-40">
               <option value="">Tous produits</option>
               {(produits as string[]).map(p => <option key={p} value={p}>{p}</option>)}
             </select>
-            <select value={filtAgriculteur} onChange={e => setFiltAgriculteur(e.target.value)} className="input text-sm py-1.5 w-48">
+            <select value={filtAgriculteur} onChange={e => setFiltAgriculteur(e.target.value)} className="input w-48">
               <option value="">Tous agriculteurs</option>
               {(agriculteurs as string[]).map(a => <option key={a} value={a}>{a}</option>)}
             </select>
             {hasFiltres && (
               <button onClick={() => { setFiltTransporteur(''); setFiltFournisseur(''); setFiltProduit(''); setFiltAgriculteur('') }}
-                className="text-xs text-gray-400 hover:text-gray-600 underline">Effacer</button>
+                className="btn-ghost btn-sm">Effacer</button>
             )}
           </div>
         )}
@@ -169,7 +168,7 @@ export default function CmrPage() {
 
       <div className="card-section overflow-hidden">
         {listeActive.length === 0 ? (
-          <div className="px-5 py-12 text-center text-gray-500 text-sm">Aucune entrée dans cette catégorie 🎉</div>
+          <div className="px-5 py-12 text-center text-gray-500 text-sm">Aucune entrée dans cette catégorie</div>
         ) : cmrFiltres.length === 0 ? (
           <div className="px-5 py-10 text-center text-gray-400 text-sm">Aucun résultat pour ces filtres</div>
         ) : (
@@ -218,7 +217,7 @@ export default function CmrPage() {
                     </td>
                     <td className="table-cell text-sm">
                       {(l.transporteur?.telephone ?? l.contrat_achat?.transporteur?.telephone) && (
-                        <span className="text-gray-600">📞 {l.transporteur?.telephone ?? l.contrat_achat?.transporteur?.telephone}</span>
+                        <span className="text-gray-600">{l.transporteur?.telephone ?? l.contrat_achat?.transporteur?.telephone}</span>
                       )}
                     </td>
                     <td className="table-cell">

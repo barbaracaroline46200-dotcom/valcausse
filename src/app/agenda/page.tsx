@@ -145,11 +145,10 @@ export default function AgendaPage() {
     <div className="space-y-6 pb-10 max-w-5xl">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: BRUN }}>
-            <CalendarDays size={24} style={{ color: OR }} />
+          <h1 className="page-title">
             Agenda personnel
           </h1>
-          <p className="text-gray-500 text-sm mt-0.5">Notes et rappels — visible uniquement par vous</p>
+          <p className="page-subtitle">Notes et rappels — visible uniquement par vous</p>
         </div>
         <button
           onClick={() => { setShowForm(true); setNewDate(selectedDay) }}
@@ -250,14 +249,14 @@ export default function AgendaPage() {
                 {editingId === note.id ? (
                   <div className="space-y-2">
                     <input
-                      className="input text-sm py-1.5"
+                      className="input"
                       value={editTitre}
                       onChange={e => setEditTitre(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && saveEdit(note)}
                       autoFocus
                     />
                     <textarea
-                      className="input text-sm py-1.5"
+                      className="input"
                       rows={2}
                       value={editContenu}
                       onChange={e => setEditContenu(e.target.value)}

@@ -95,7 +95,7 @@ export default function AffecterSiloModal({ contrat, siloExistant, onClose, onSa
             ))}
           </div>
           {siloNom && !findAgriculteurId(siloNom) && agriculteurs.length > 0 && (
-            <p className="text-xs text-orange-500 mt-1">⚠ Agriculteur "{siloNom}" introuvable dans le référentiel — le filtre par agriculteur ne fonctionnera pas.</p>
+            <p className="text-xs text-orange-500 mt-1">Agriculteur "{siloNom}" introuvable dans le référentiel — le filtre par agriculteur ne fonctionnera pas.</p>
           )}
         </div>
 

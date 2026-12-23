@@ -34,11 +34,10 @@ export default function RecherchePage() {
   return (
     <div className="space-y-6 pb-10 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-          <Search size={24} style={{ color: 'var(--accent-2)' }} />
+        <h1 className="page-title">
           Recherche globale
         </h1>
-        <p className="text-gray-500 text-sm mt-0.5">Contrats, pièces, noms, villes… ou un poids en tonnes (ex&nbsp;: 27.92)</p>
+        <p className="page-subtitle">Contrats, pièces, noms, villes… ou un poids en tonnes (ex&nbsp;: 27.92)</p>
       </div>
 
       <div className="relative">
@@ -88,7 +87,7 @@ export default function RecherchePage() {
                       {[
                         ca?.produit?.nom,
                         ca?.fournisseur?.nom,
-                        cv?.agriculteur?.nom ? `🌾 ${cv.agriculteur.nom}${cv.numero_contrat ? ` (${cv.numero_contrat})` : ''}` : null,
+                        cv?.agriculteur?.nom ? `${cv.agriculteur.nom}${cv.numero_contrat ? ` (${cv.numero_contrat})` : ''}` : null,
                         l.date_reelle ? formatDate(l.date_reelle) : null,
                         l.ville_chargement && l.ville_destination ? `${l.ville_chargement} → ${l.ville_destination}` : (l.ville_destination ?? l.ville_chargement ?? null),
                       ].filter(Boolean).join(' · ')}

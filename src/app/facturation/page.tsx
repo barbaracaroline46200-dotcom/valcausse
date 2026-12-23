@@ -154,16 +154,15 @@ export default function FacturationPage() {
   return (
     <div className="space-y-6 pb-10">
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#2D5B78' }}>
-          <Receipt size={22} />
+        <h1 className="page-title">
           Facturation en attente
           {total > 0 && (
-            <span className="ml-2 min-w-[24px] h-6 px-2 rounded-full text-white text-sm font-bold flex items-center justify-center" style={{ backgroundColor: '#2D5B78' }}>
+            <span className="min-w-[28px] h-7 px-2 rounded-md text-sm font-semibold flex items-center justify-center bg-blue-100 text-blue-600 tabular-nums">
               {total}
             </span>
           )}
         </h1>
-        <p className="text-gray-500 text-sm mt-0.5">Transport · Fournisseur · Vérification et saisie des factures clients</p>
+        <p className="page-subtitle">Transport · Fournisseur · Vérification et saisie des factures clients</p>
       </div>
 
       {/* Onglets principaux */}
@@ -218,7 +217,7 @@ export default function FacturationPage() {
           {optFournisseurs.map((f: string) => <option key={f} value={f}>{f}</option>)}
         </select>
         {hasFiltres && (
-          <button onClick={resetFiltres} className="text-xs text-gray-400 hover:text-gray-600 underline">Effacer</button>
+          <button onClick={resetFiltres} className="btn-ghost btn-sm">Effacer</button>
         )}
       </div>
 
@@ -226,7 +225,7 @@ export default function FacturationPage() {
       {onglet === 'transport' && (
         <div className="card-section overflow-hidden">
           {transportEnAttente.length === 0 ? (
-            <div className="px-5 py-8 text-center text-gray-500 text-sm">Toutes les factures transport sont saisies 🎉</div>
+            <div className="px-5 py-8 text-center text-gray-500 text-sm">Toutes les factures transport sont saisies</div>
           ) : (
             <>
               {/* Sélecteur transporteur + bouton action */}
@@ -234,7 +233,7 @@ export default function FacturationPage() {
                 <select
                   value={filtTransporteurActif}
                   onChange={e => { setFiltTransporteurActif(e.target.value); setSelectionTransport(new Set()); setPrixTransport({}) }}
-                  className="input text-sm py-1.5 w-56"
+                  className="input w-56"
                 >
                   <option value="">— Tous les transporteurs —</option>
                   {optTransporteurs.map((t: string) => (
@@ -375,7 +374,7 @@ export default function FacturationPage() {
       {onglet === 'fournisseur' && (
         <div className="card-section overflow-hidden">
           {fournisseurEnAttente.length === 0 ? (
-            <div className="px-5 py-8 text-center text-gray-500 text-sm">Toutes les factures fournisseur sont saisies 🎉</div>
+            <div className="px-5 py-8 text-center text-gray-500 text-sm">Toutes les factures fournisseur sont saisies</div>
           ) : (
             <>
               {/* Sélecteur fournisseur + bouton action */}
@@ -383,7 +382,7 @@ export default function FacturationPage() {
                 <select
                   value={filtFournisseurActif}
                   onChange={e => { setFiltFournisseurActif(e.target.value); setSelectionFournisseur(new Set()) }}
-                  className="input text-sm py-1.5 w-56"
+                  className="input w-56"
                 >
                   <option value="">— Tous les fournisseurs —</option>
                   {optFournisseurs.map((f: string) => (
@@ -518,7 +517,7 @@ export default function FacturationPage() {
                 Une fois cochée, la livraison passe dans <strong>Saisir N° facture</strong>.
               </div>
               {aVerifierClient.length === 0 ? (
-                <div className="px-5 py-8 text-center text-gray-500 text-sm">Aucune livraison en attente de vérification 🎉</div>
+                <div className="px-5 py-8 text-center text-gray-500 text-sm">Aucune livraison en attente de vérification</div>
               ) : verifClientFiltres.length === 0 ? (
                 <div className="px-5 py-8 text-center text-gray-400 text-sm">Aucun résultat pour ces filtres</div>
               ) : (
@@ -599,7 +598,7 @@ export default function FacturationPage() {
                 )}
               </div>
               {aFacturerClient.length === 0 ? (
-                <div className="px-5 py-8 text-center text-gray-500 text-sm">Aucune facture à saisir pour l'instant 🎉</div>
+                <div className="px-5 py-8 text-center text-gray-500 text-sm">Aucune facture à saisir pour l'instant</div>
               ) : saisirClientFiltres.length === 0 ? (
                 <div className="px-5 py-8 text-center text-gray-400 text-sm">Aucun résultat pour ces filtres</div>
               ) : (

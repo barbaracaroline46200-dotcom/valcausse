@@ -63,7 +63,7 @@ export default function VenteDetailPage() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-2xl font-bold" style={{ color: 'var(--accent)' }}>{vente.numero_contrat}</h1>
+              <h1 className="page-title">{vente.numero_contrat}</h1>
               <BadgeStatut statut={vente.statut} />
               <BadgeAnnee dateStr={vente.date_debut} />
             </div>
@@ -119,7 +119,7 @@ export default function VenteDetailPage() {
 
         {vente.notes && (
           <div className="mt-4 bg-amber-50 border border-amber-100 rounded-lg px-4 py-2 text-sm text-amber-700">
-            📝 {vente.notes}
+            {vente.notes}
           </div>
         )}
       </div>

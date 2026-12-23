@@ -51,7 +51,7 @@ export default function LoginScreen() {
               />
               {error && (
                 <p className="text-red-600 text-sm mt-1.5 flex items-center gap-1">
-                  <span>⚠️</span> {error}
+                  {error}
                 </p>
               )}
             </div>

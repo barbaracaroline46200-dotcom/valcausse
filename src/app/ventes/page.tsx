@@ -97,7 +97,7 @@ export default function VentesPage() {
 
   const filters = [
     { key: 'famille', label: 'Famille', options: [{ value: 'negoce', label: 'Négoce' }, { value: 'appro', label: 'Appro' }], value: filtFamille, onChange: setFiltFamille },
-    { key: 'statut', label: 'Statut', options: [{ value: 'en_cours', label: 'En cours' }, { value: 'clos', label: 'Clos' }, { value: 'alerte', label: '⚠️ En alerte' }], value: filtStatut, onChange: setFiltStatut },
+    { key: 'statut', label: 'Statut', options: [{ value: 'en_cours', label: 'En cours' }, { value: 'clos', label: 'Clos' }, { value: 'alerte', label: 'En alerte' }], value: filtStatut, onChange: setFiltStatut },
     { key: 'produit', label: 'Produit', options: produits.map(p => ({ value: p.id, label: p.nom })), value: filtProduit, onChange: setFiltProduit },
     { key: 'fournisseur', label: 'Fournisseur', options: fournisseurs.map(f => ({ value: f.id, label: f.nom })), value: filtFournisseur, onChange: setFiltFournisseur },
     { key: 'transporteur', label: 'Transporteur', options: transporteurs.map(t => ({ value: t.id, label: t.nom })), value: filtTransporteur, onChange: setFiltTransporteur },
@@ -110,11 +110,10 @@ export default function VentesPage() {
     <div className="space-y-6 pb-10">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-            <ShoppingCart size={24} style={{ color: 'var(--accent-2)' }} />
+          <h1 className="page-title">
             Contrats de vente
           </h1>
-          <p className="text-gray-500 text-sm mt-0.5">
+          <p className="page-subtitle">
             {filtered.length} contrat{filtered.length > 1 ? 's' : ''} en cours
             <a href="/archives" className="ml-3 text-gray-400 hover:text-gray-600 underline text-xs">→ Voir les archives</a>
           </p>
@@ -128,7 +127,7 @@ export default function VentesPage() {
 
       {q && (
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}>
-          <span>🔍 Recherche : <strong>« {q} »</strong> — {filtered.length} résultat{filtered.length > 1 ? 's' : ''}</span>
+          <span>Recherche : <strong>« {q} »</strong> — {filtered.length} résultat{filtered.length > 1 ? 's' : ''}</span>
           <a href="/ventes" className="ml-auto text-xs underline opacity-60 hover:opacity-100">Effacer</a>
         </div>
       )}
@@ -202,7 +201,7 @@ export default function VentesPage() {
                   <td className="table-cell text-sm">
                     {dateFin
                       ? <span className={depasse ? 'text-red-600 font-semibold' : 'text-gray-600'}>
-                          {formatDate(dateFin)}{depasse ? ' ⚠️' : ''}
+                          {formatDate(dateFin)}{depasse ? ' · dépassée' : ''}
                           {!v.date_fin && v.destination_silo && <span className="ml-1 text-xs text-gray-400">(achat)</span>}
                         </span>
                       : <span className="text-gray-300">—</span>}
@@ -229,7 +228,7 @@ export default function VentesPage() {
                 Totaux — {filtered.length} contrat{filtered.length > 1 ? 's' : ''}
               </span>
               <span className="flex items-center gap-1.5 text-gray-700">
-                📋 Contracté : <strong className="text-gray-900">{formatTonnes(totalContrats)}</strong>
+                Contracté : <strong className="text-gray-900">{formatTonnes(totalContrats)}</strong>
               </span>
               <span className="text-gray-300">|</span>
               <span className="flex items-center gap-1.5 text-gray-700">
@@ -237,7 +236,7 @@ export default function VentesPage() {
               </span>
               <span className="text-gray-300">|</span>
               <span className="flex items-center gap-1.5 text-gray-700">
-                ⏳ Restant : <strong className={totalReliquat > 0 ? 'text-orange-600' : 'text-green-600'}>{formatTonnes(totalReliquat)}</strong>
+                Restant : <strong className={totalReliquat > 0 ? 'text-orange-600' : 'text-green-600'}>{formatTonnes(totalReliquat)}</strong>
               </span>
             </div>
           )

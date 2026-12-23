@@ -108,7 +108,7 @@ export default function ModifierVenteModal({ vente, contrat, onClose, onSaved }:
           </div>
           <div className="col-span-2">
             <label className="label flex items-center gap-1.5">
-              <span className="text-amber-500">⚠</span> Note d'alerte
+              Note d'alerte
               <span className="text-xs text-gray-400 font-normal">(affichée partout sous forme d'icône au survol)</span>
             </label>
             <textarea className="input border-amber-200 focus:border-amber-400" rows={2} value={form.note_alerte} onChange={f('note_alerte')} placeholder="Ex : prix à vérifier avec l'agriculteur avant facturation" />

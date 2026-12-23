@@ -163,7 +163,7 @@ export default function ModifierLivraisonModal({ livraison, contrat, onClose, on
                 ? transporteurs.find(t => t.id === form.transporteur_id)
                 : contrat.transporteur
               return t?.telephone
-                ? <a href={`tel:${t.telephone}`} className="mt-1 flex items-center gap-1 text-xs text-accent hover:underline font-semibold">📞 {t.telephone}</a>
+                ? <a href={`tel:${t.telephone}`} className="mt-1 flex items-center gap-1 text-xs text-accent hover:underline font-semibold">{t.telephone}</a>
                 : null
             })()}
           </div>
@@ -184,7 +184,7 @@ export default function ModifierLivraisonModal({ livraison, contrat, onClose, on
         </div>
         <div>
           <label className="label flex items-center gap-1.5">
-            <span className="text-amber-500">⚠</span> Note d'alerte
+            Note d'alerte
             <span className="text-xs text-gray-400 font-normal">(affichée partout sous forme d'icône au survol)</span>
           </label>
           <textarea className="input border-amber-200 focus:border-amber-400" rows={2} value={form.note_alerte}

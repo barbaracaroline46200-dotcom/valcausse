@@ -185,7 +185,7 @@ export default function SaisirFactureFournisseurGroupeModal({ livraisons, onClos
               if (Math.abs(ecart) < 0.01) return <p className="text-xs text-green-600 mt-1 font-medium">✓ Correspond au montant attendu</p>
               return (
                 <p className={`text-xs mt-1 font-medium ${ecart > 0 ? 'text-red-600' : 'text-orange-600'}`}>
-                  {ecart > 0 ? '⚠ Facturé ' : '⚠ Facturé '}
+                  {ecart > 0 ? 'Facturé ' : 'Facturé '}
                   <strong>{ecart > 0 ? '+' : ''}{ecart.toFixed(2)} €</strong> vs attendu {totalAttendu.toFixed(2)} € ({pct.toFixed(1)}%)
                 </p>
               )

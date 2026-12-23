@@ -394,20 +394,20 @@ export default function DashboardPage() {
           </div>
           {livraisonsTransporteur.length > 0 && (
             <div className="flex gap-2 mb-3 flex-wrap px-0 pb-2 border-b border-gray-100">
-              <select value={filtTpStatut} onChange={e => setFiltTpStatut(e.target.value)} className="input text-sm py-1.5 w-36">
+              <select value={filtTpStatut} onChange={e => setFiltTpStatut(e.target.value)} className="input w-36">
                 <option value="">Tous statuts</option>
                 <option value="planifiee">Planifiées</option>
                 <option value="realisee">Réalisées</option>
               </select>
-              <select value={filtTpFournisseur} onChange={e => setFiltTpFournisseur(e.target.value)} className="input text-sm py-1.5 w-40">
+              <select value={filtTpFournisseur} onChange={e => setFiltTpFournisseur(e.target.value)} className="input w-40">
                 <option value="">Tous fournisseurs</option>
                 {tpFournisseurs.map((f: any) => <option key={f} value={f}>{f}</option>)}
               </select>
-              <select value={filtTpProduit} onChange={e => setFiltTpProduit(e.target.value)} className="input text-sm py-1.5 w-40">
+              <select value={filtTpProduit} onChange={e => setFiltTpProduit(e.target.value)} className="input w-40">
                 <option value="">Tous produits</option>
                 {tpProduits.map((p: any) => <option key={p} value={p}>{p}</option>)}
               </select>
-              <select value={filtTpAgriculteur} onChange={e => setFiltTpAgriculteur(e.target.value)} className="input text-sm py-1.5 w-48">
+              <select value={filtTpAgriculteur} onChange={e => setFiltTpAgriculteur(e.target.value)} className="input w-48">
                 <option value="">Tous agriculteurs</option>
                 {tpAgriculteurs.map((a: any) => <option key={a} value={a}>{a}</option>)}
               </select>

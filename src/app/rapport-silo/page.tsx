@@ -61,7 +61,7 @@ function MultiSelect({
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
-        className={`input text-sm py-1.5 flex items-center gap-1 w-44 justify-between ${selected.length > 0 ? 'border-orange-400 bg-orange-50' : ''}`}
+        className={`input flex items-center gap-1 w-44 justify-between ${selected.length > 0 ? 'border-orange-400 bg-orange-50' : ''}`}
       >
         <span className="truncate text-left flex-1" style={{ color: selected.length > 0 ? '#A8571A' : undefined }}>
           {label2}
@@ -171,20 +171,19 @@ export default function RapportSiloPage() {
     <div className="space-y-4 pb-10">
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: BRUN }}>
-            <Warehouse size={24} />
+          <h1 className="page-title">
             Rapport silo
           </h1>
-          <p className="text-gray-500 text-sm mt-0.5">Arrivages prévus et réalisés au silo — document à transmettre</p>
+          <p className="page-subtitle">Arrivages prévus et réalisés au silo — document à transmettre</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 text-sm text-gray-500">
             <CalendarRange size={16} />
             Du
           </div>
-          <input type="date" className="input text-sm py-1.5 w-40" value={dateDebut} onChange={e => onChangeDebut(e.target.value)} />
+          <input type="date" className="input w-40" value={dateDebut} onChange={e => onChangeDebut(e.target.value)} />
           <span className="text-sm text-gray-500">au</span>
-          <input type="date" className="input text-sm py-1.5 w-40" value={dateFin} onChange={e => onChangeFin(e.target.value)} />
+          <input type="date" className="input w-40" value={dateFin} onChange={e => onChangeFin(e.target.value)} />
           <a
             href={pdfHref}
             target="_blank"

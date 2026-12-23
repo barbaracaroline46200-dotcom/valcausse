@@ -49,15 +49,13 @@ function computeContrat(c: any) {
 // ─── KPI card ────────────────────────────────────────────────────────────────
 function KpiCard({ label, value, sub, color, icon }: { label: string; value: string; sub?: string; color: string; icon: React.ReactNode }) {
   return (
-    <div className="card flex items-start gap-4 p-4">
-      <div className="rounded-xl p-2.5 flex-shrink-0" style={{ backgroundColor: color + '18' }}>
-        <div style={{ color }}>{icon}</div>
-      </div>
-      <div className="min-w-0">
-        <p className="text-xs text-gray-400 font-medium mb-0.5">{label}</p>
-        <p className="text-xl font-bold text-gray-900 leading-tight">{value}</p>
-        {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
-      </div>
+    <div className="card flex flex-col gap-1.5 p-4 min-w-0">
+      <span className="text-[13px] text-gray-500 flex items-center gap-1.5">
+        <span className="w-2 h-2 rounded-sm flex-shrink-0" style={{ backgroundColor: color }} />
+        {label}
+      </span>
+      <span className="text-[22px] leading-tight font-bold tracking-tight text-gray-900 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis" title={value}>{value}</span>
+      {sub && <span className="text-xs text-gray-500">{sub}</span>}
     </div>
   )
 }
@@ -165,11 +163,10 @@ export default function StatsPage() {
     <div className="space-y-6 pb-10">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-          <BarChart2 size={24} style={{ color: 'var(--accent-2)' }} />
+        <h1 className="page-title">
           Statistiques
         </h1>
-        <p className="text-gray-500 text-sm mt-0.5">Résultats financiers par contrat et par période</p>
+        <p className="page-subtitle">Résultats financiers par contrat et par période</p>
       </div>
 
       {/* Filtres */}
@@ -305,7 +302,7 @@ export default function StatsPage() {
                         <a href={`/contrats/${c.id}`} className="text-accent hover:underline font-semibold">{c.numero_contrat}</a>
                       </td>
                       <td className="table-cell">
-                        <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${c.famille === 'negoce' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'}`}>
+                        <span className={c.famille === 'negoce' ? 'badge-negoce' : 'badge-appro'}>
                           {c.famille === 'negoce' ? 'N' : 'A'}
                         </span>
                       </td>

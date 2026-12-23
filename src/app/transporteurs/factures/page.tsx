@@ -75,11 +75,10 @@ export default function FacturesTransporteurPage() {
   return (
     <div className="space-y-6 pb-10">
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-          <Truck size={24} style={{ color: 'var(--accent-2)' }} />
+        <h1 className="page-title">
           Suivi factures transporteur
         </h1>
-        <p className="text-gray-500 text-sm mt-0.5">Contrôle des factures par transporteur et par mois</p>
+        <p className="page-subtitle">Contrôle des factures par transporteur et par mois</p>
       </div>
 
       {/* Sélecteurs */}

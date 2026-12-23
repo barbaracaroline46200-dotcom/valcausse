@@ -131,11 +131,10 @@ export default function TarifsTransportPage() {
       {/* Titre */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-            <Truck size={22} style={{ color: 'var(--accent-2)' }} />
+          <h1 className="page-title">
             Tarifs transport
           </h1>
-          <p className="text-gray-500 text-sm mt-0.5">Grille tarifaire par transporteur et par trajet — comparaison des prix au départ</p>
+          <p className="page-subtitle">Grille tarifaire par transporteur et par trajet — comparaison des prix au départ</p>
         </div>
         {isAdmin && (
           <button onClick={() => setShowForm(v => !v)} className="btn-primary">
@@ -307,7 +306,7 @@ export default function TarifsTransportPage() {
                   </div>
                   {t.transporteur?.telephone && (
                     <a href={`tel:${t.transporteur.telephone}`} className="text-xs text-blue-600 hover:underline flex-shrink-0 hidden sm:block">
-                      📞 {t.transporteur.telephone}
+                      {t.transporteur.telephone}
                     </a>
                   )}
                 </div>

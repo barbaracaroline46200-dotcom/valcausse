@@ -33,20 +33,19 @@ export default function RfPage() {
   return (
     <div className="space-y-8 pb-10">
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#A8281E' }}>
-          <FileWarning size={22} />
+        <h1 className="page-title">
           RF à récupérer
           {rfManquants.length > 0 && (
-            <span className="ml-2 min-w-[24px] h-6 px-2 rounded-full text-white text-sm font-bold flex items-center justify-center bg-red-600">
+            <span className="min-w-[28px] h-7 px-2 rounded-md text-sm font-semibold flex items-center justify-center bg-red-100 text-red-600 tabular-nums">
               {rfManquants.length}
             </span>
           )}
         </h1>
-        <p className="text-gray-500 text-sm mt-0.5">Factures fournisseur sans numéro RF — à compléter après retour de la comptable</p>
+        <p className="page-subtitle">Factures fournisseur sans numéro RF — à compléter après retour de la comptable</p>
       </div>
 
       {rfManquants.length === 0 && (
-        <div className="card-section px-5 py-12 text-center text-gray-500 text-sm">Aucun RF en attente 🎉</div>
+        <div className="card-section px-5 py-12 text-center text-gray-500 text-sm">Aucun RF en attente</div>
       )}
 
       {negoce.length > 0 && (

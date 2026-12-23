@@ -159,8 +159,8 @@ export default function ControleFacturationPage() {
     <div className="space-y-4 pb-10">
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold" style={{ color: ROUGE }}>Contrôle facturation fournisseur</h1>
-          <p className="text-gray-500 text-sm mt-0.5">
+          <h1 className="page-title">Contrôle facturation fournisseur</h1>
+          <p className="page-subtitle">
             Compare le mois de la livraison au mois de la facture fournisseur — détecte les décalages
             (ex. livré en juin, facturé en juillet). Période par défaut : 3 derniers mois.
           </p>
@@ -170,9 +170,9 @@ export default function ControleFacturationPage() {
             <CalendarRange size={16} />
             Livré du
           </div>
-          <input type="date" className="input text-sm py-1.5 w-40" value={dateDebut} onChange={e => onChangeDebut(e.target.value)} />
+          <input type="date" className="input w-40" value={dateDebut} onChange={e => onChangeDebut(e.target.value)} />
           <span className="text-sm text-gray-500">au</span>
-          <input type="date" className="input text-sm py-1.5 w-40" value={dateFin} onChange={e => onChangeFin(e.target.value)} />
+          <input type="date" className="input w-40" value={dateFin} onChange={e => onChangeFin(e.target.value)} />
           <a
             href={pdfHref}
             target="_blank"
@@ -388,11 +388,11 @@ export default function ControleFacturationPage() {
 
       {/* Filtres */}
       <div className="flex items-center gap-2 flex-wrap">
-        <select value={filtreFournisseur} onChange={e => setFiltreFournisseur(e.target.value)} className="input text-sm py-1.5 w-44">
+        <select value={filtreFournisseur} onChange={e => setFiltreFournisseur(e.target.value)} className="input w-44">
           <option value="">Tous fournisseurs</option>
           {fournisseurs.map(f => <option key={f} value={f}>{f}</option>)}
         </select>
-        <select value={filtreProduit} onChange={e => setFiltreProduit(e.target.value)} className="input text-sm py-1.5 w-44">
+        <select value={filtreProduit} onChange={e => setFiltreProduit(e.target.value)} className="input w-44">
           <option value="">Tous produits</option>
           {produits.map(p => <option key={p} value={p}>{p}</option>)}
         </select>
@@ -401,7 +401,7 @@ export default function ControleFacturationPage() {
           placeholder="N° de contrat..."
           value={filtreContrat}
           onChange={e => setFiltreContrat(e.target.value)}
-          className="input text-sm py-1.5 w-40"
+          className="input w-40"
         />
         {filtresActifs && (
           <button onClick={resetFiltres} className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 px-2 py-1.5">

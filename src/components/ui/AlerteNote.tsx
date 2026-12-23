@@ -28,7 +28,7 @@ export default function AlerteNote({ note, size = 15 }: Props) {
       style={{ position: 'absolute', top: pos.top - 8, left: pos.left, transform: 'translate(-50%, -100%)', zIndex: 9999 }}
       className="w-72 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl px-3 py-2 shadow-lg whitespace-pre-wrap pointer-events-none block"
     >
-      <span className="font-semibold block mb-0.5">⚠ Note d'alerte</span>
+      <span className="font-semibold block mb-0.5">Note d'alerte</span>
       {note}
     </span>,
     document.body
