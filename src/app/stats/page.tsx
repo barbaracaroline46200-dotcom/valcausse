@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, useMemo } from 'react'
 import { Loader2, BarChart2, TrendingUp, TrendingDown, Wheat, Euro, Truck } from 'lucide-react'
 import { formatEuros, formatTonnes, formatEurosParTonne } from '@/lib/annee-agricole'
@@ -155,7 +156,7 @@ export default function StatsPage() {
       .map(([mois, d]) => ({ mois, ...d, marge: d.ca - d.fournisseur - d.transport }))
   }, [filtered])
 
-  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="animate-spin text-green-600" size={32} /></div>
+  if (loading) return <PageSkeleton title="Statistiques" kpis={4} />
 
   const margePct = kpis.ca > 0 ? (kpis.marge / kpis.ca) * 100 : 0
   const margeParTonne = kpis.tonnes > 0 ? kpis.marge / kpis.tonnes : 0
@@ -301,7 +302,7 @@ export default function StatsPage() {
                   return (
                     <tr key={c.id} className="table-row">
                       <td className="table-cell font-semibold">
-                        <a href={`/contrats/${c.id}`} className="text-green-700 hover:underline">{c.numero_contrat}</a>
+                        <a href={`/contrats/${c.id}`} className="text-accent hover:underline font-semibold">{c.numero_contrat}</a>
                       </td>
                       <td className="table-cell">
                         <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${c.famille === 'negoce' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'}`}>

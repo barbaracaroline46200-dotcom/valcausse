@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, useMemo } from 'react'
 import { Loader2, Plus, Trash2, Search, Trophy, Edit2, Check, X, Truck, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
 import { formatEurosParTonne } from '@/lib/annee-agricole'
@@ -122,7 +123,7 @@ export default function TarifsTransportPage() {
     charger()
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="animate-spin" size={32} style={{ color: 'var(--accent)' }} /></div>
+  if (loading) return <PageSkeleton title="Tarifs transport" />
 
   return (
     <div className="space-y-6 pb-10">

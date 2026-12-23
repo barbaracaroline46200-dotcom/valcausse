@@ -346,7 +346,7 @@ function SectionRealisees({ rows, tri, ordre, onSort }: { rows: any[]; tri: TriC
                   <tr key={r.id} className="border-t border-gray-100" style={{ borderLeft: `4px solid ${n.hex}` }}>
                     <Td>{fmtLigneDate(r)}</Td>
                     <Td className="font-medium text-gray-800">{r.produit}</Td>
-                    <Td className="font-mono text-gray-600">{r.numeroContrat}</Td>
+                    <Td className="tabular-nums text-gray-600">{r.numeroContrat}</Td>
                     <Td>{r.fournisseur}</Td>
                     <Td>{r.origine}</Td>
                     <Td>{r.destination}</Td>
@@ -405,7 +405,7 @@ function SectionPlanifiees({ rows, tri, ordre, onSort }: { rows: any[]; tri: Tri
                       {r.dateApproximative && '~ '}{fmtLigneDate(r)}
                     </Td>
                     <Td className="font-medium text-gray-800">{r.produit}</Td>
-                    <Td className="font-mono text-gray-600">{r.numeroContrat}</Td>
+                    <Td className="tabular-nums text-gray-600">{r.numeroContrat}</Td>
                     <Td>{r.fournisseur}</Td>
                     <Td>{r.origine}</Td>
                     <Td>{r.destination}</Td>
@@ -453,7 +453,7 @@ function SectionNonPlanifiees({ rows }: { rows: any[] }) {
             <tbody>
               {rows.map((r: any) => (
                 <tr key={r.contratId} className="border-t border-gray-100">
-                  <Td className="font-mono text-gray-600">{r.numeroContrat}</Td>
+                  <Td className="tabular-nums text-gray-600">{r.numeroContrat}</Td>
                   <Td className="font-medium text-gray-800">{r.produit}</Td>
                   <Td>{r.fournisseur}</Td>
                   <Td>{r.agriculteurs}</Td>

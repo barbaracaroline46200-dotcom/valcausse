@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { Truck, Loader2, ChevronDown, X, FileText } from 'lucide-react'
@@ -191,11 +192,7 @@ export default function LivraisonsPage() {
   const hasFiltres = filtStatuts.length > 0 || filtFournisseurs.length > 0 || filtProduits.length > 0 || filtAgriculteurs.length > 0 || filtTransporteurs.length > 0
   const nbActifs = filtStatuts.length + filtFournisseurs.length + filtProduits.length + filtAgriculteurs.length + filtTransporteurs.length
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-64">
-      <Loader2 className="animate-spin text-green-600" size={32} />
-    </div>
-  )
+  if (loading) return <PageSkeleton title="Livraisons à organiser" />
 
   return (
     <div className="space-y-6 pb-10">

@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, useMemo, useRef, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { Loader2, Grid3X3, CheckCircle2, CalendarCheck, Clock, ChevronDown, X } from 'lucide-react'
@@ -348,11 +349,7 @@ export default function PlanningPage() {
     if (idx > 0) scrollRef.current.scrollLeft = idx * MOIS_COL_WIDTH
   }, [loading, moisRange])
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-64">
-      <Loader2 className="animate-spin text-green-600" size={32} />
-    </div>
-  )
+  if (loading) return <PageSkeleton title="Planning des livraisons" />
 
   return (
     <div className="space-y-4 pb-10">
@@ -409,11 +406,11 @@ export default function PlanningPage() {
         </span>
         <span className="text-gray-300">|</span>
         <span className="flex items-center gap-1.5">
-          <span className="font-mono font-bold" style={{ color: 'var(--accent)' }}>N° Contrat</span>
+          <span className="tabular-nums font-bold" style={{ color: 'var(--accent)' }}>N° Contrat</span>
           Négoce
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="font-mono font-bold" style={{ color: '#244A62' }}>N° Contrat</span>
+          <span className="tabular-nums font-bold" style={{ color: '#244A62' }}>N° Contrat</span>
           Appro
         </span>
         <span className="ml-4 text-gray-400">{filtered.length} livraison{filtered.length > 1 ? 's' : ''}</span>
@@ -497,7 +494,7 @@ export default function PlanningPage() {
                     {g.isFirstOfBlock && (
                       <>
                         <td rowSpan={g.blockBuyerCount} className="px-3 py-2 font-medium text-gray-800 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(1, rowSty.backgroundColor, { borderBottom: '1px solid #F3F0EB' })}>{g.ca.produit?.nom ?? g.cv?.produit?.nom ?? '—'}</td>
-                        <td rowSpan={g.blockBuyerCount} className="px-3 py-2 font-mono text-gray-700 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(2, rowSty.backgroundColor, { borderBottom: '1px solid #F3F0EB' })}>
+                        <td rowSpan={g.blockBuyerCount} className="px-3 py-2 tabular-nums text-gray-700 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(2, rowSty.backgroundColor, { borderBottom: '1px solid #F3F0EB' })}>
                           {g.ca.id && g.ca.numero_contrat
                             ? <Link href={`/contrats/${g.ca.id}`} className="font-semibold hover:underline" style={{ color: familleColor(g.ca.famille) }}>{g.ca.numero_contrat}</Link>
                             : (g.ca.numero_contrat ?? '—')
@@ -514,7 +511,7 @@ export default function PlanningPage() {
                         <td rowSpan={g.blockBuyerCount} className="px-3 py-2 text-gray-700 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(3, rowSty.backgroundColor, { borderBottom: '1px solid #F3F0EB' })}>{g.ca.fournisseur?.nom ?? '—'}</td>
                       </>
                     )}
-                    <td className="px-3 py-2 font-mono text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(4, rowSty.backgroundColor)}>
+                    <td className="px-3 py-2 tabular-nums text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(4, rowSty.backgroundColor)}>
                       {g.cv?.id && g.cv?.numero_contrat
                         ? <>
                             <Link href={`/ventes/${g.cv.id}`} className="text-gray-600 hover:underline hover:text-gray-800">{g.cv.numero_contrat}</Link>

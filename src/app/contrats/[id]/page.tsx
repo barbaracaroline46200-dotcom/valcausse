@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, Fragment } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { Loader2, ArrowLeft, AlertTriangle, Plus, FileDown, Edit, CheckCircle, Pencil, Trash2, Link2Off, PackageOpen } from 'lucide-react'
@@ -127,7 +128,7 @@ export default function ContratDetailPage() {
     window.location.reload()
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="animate-spin text-green-600" size={32} /></div>
+  if (loading) return <PageSkeleton />
   if (!contrat) return <div className="text-red-600 p-6">Contrat introuvable</div>
 
   const livre = quantiteLivree(contrat.livraisons ?? [])
@@ -333,7 +334,7 @@ export default function ContratDetailPage() {
                     <tr key={cv.id} className="table-row bg-amber-50/40">
                       <td className="table-cell">
                         <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-semibold">
-                          🏚 {cv.silo_nom}
+                          {cv.silo_nom}
                         </span>
                       </td>
                       <td className="table-cell text-gray-400 text-xs italic">Stock propre</td>
@@ -368,7 +369,7 @@ export default function ContratDetailPage() {
                 return (
                 <tr key={cv.id} className="table-row">
                   <td className="table-cell font-medium">
-                    <Link href={`/ventes/${cv.id}`} className="text-green-700 hover:underline">
+                    <Link href={`/ventes/${cv.id}`} className="text-accent hover:underline font-semibold">
                       {cv.numero_contrat || <span className="italic text-gray-400 text-xs">Sans n°</span>}
                     </Link>
                   </td>
@@ -497,7 +498,7 @@ export default function ContratDetailPage() {
                       <td className="table-cell text-xs">
                         {(() => {
                           const cv = l.contrat_vente_id ? (contrat.contrats_vente ?? []).find((v: any) => v.id === l.contrat_vente_id) : null
-                          if (cv?.destination_silo) return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium text-xs">🏚 {cv.silo_nom}</span>
+                          if (cv?.destination_silo) return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium text-xs">{cv.silo_nom}</span>
                           if (cv) return <span className="text-green-700 font-medium">{cv.agriculteur?.nom ?? '—'}</span>
                           return <span className="text-gray-400">Non affecté</span>
                         })()}
@@ -585,9 +586,9 @@ export default function ContratDetailPage() {
                         <td className="table-cell font-medium">{formatDate(l.date_reelle)}{l.note_alerte && <span className="ml-1"><AlerteNote note={l.note_alerte} size={13} /></span>}</td>
                         <td className="table-cell text-xs">
                           {cv?.destination_silo
-                            ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">🏚 {cv.silo_nom}</span>
+                            ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">{cv.silo_nom}</span>
                             : l.destination_silo
-                              ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">🏚 Silo</span>
+                              ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">Silo</span>
                               : cv
                                 ? <span className="text-green-700 font-medium">{cv.agriculteur?.nom ?? '—'}</span>
                                 : <span className="text-gray-400">—</span>}
@@ -932,7 +933,7 @@ function AffecterVenteMasseModal({ contrat, livraisonsNonAffectees, onClose, onS
                 <optgroup label="── Silos ──">
                   {ventes.filter((v: any) => v.destination_silo).map((v: any) => (
                     <option key={v.id} value={v.id}>
-                      🏚 {v.silo_nom ?? 'Silo'} — {v.produit?.nom}{v.numero_contrat ? ` (${v.numero_contrat})` : ''}
+                      {v.silo_nom ?? 'Silo'} — {v.produit?.nom}{v.numero_contrat ? ` (${v.numero_contrat})` : ''}
                     </option>
                   ))}
                 </optgroup>
@@ -955,7 +956,7 @@ function AffecterVenteMasseModal({ contrat, livraisonsNonAffectees, onClose, onS
           {venteChoisie && (
             <div className="bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 text-xs text-blue-700 space-y-0.5">
               {venteChoisie.destination_silo
-                ? <p><strong>Destination :</strong> 🏚 {venteChoisie.silo_nom ?? 'Silo'}</p>
+                ? <p><strong>Destination :</strong> {venteChoisie.silo_nom ?? 'Silo'}</p>
                 : <p><strong>Agriculteur :</strong> {venteChoisie.agriculteur?.nom ?? '—'}</p>
               }
               <p><strong>Produit :</strong> {venteChoisie.produit?.nom ?? '—'}</p>

@@ -272,7 +272,7 @@ export default function RapportSiloPage() {
                                 {l.dateApproximative && '~ '}{fmtLigneDate(l)}
                               </td>
                               <td className="px-3 py-2 font-medium text-gray-800">{l.produit}</td>
-                              <td className="px-3 py-2 font-mono text-gray-600">{l.numeroContrat}</td>
+                              <td className="px-3 py-2 tabular-nums text-gray-600">{l.numeroContrat}</td>
                               <td className="px-3 py-2">{l.fournisseur}</td>
                               <td className="px-3 py-2">{l.transporteur}</td>
                               <td className="px-3 py-2">{l.silo}</td>

@@ -164,7 +164,7 @@ export default function SaisirFactureFournisseurGroupeModal({ livraisons, onClos
               <span className="text-xs text-gray-400 font-normal ml-1">(optionnel — à saisir si disponible)</span>
             </label>
             <div className="flex gap-1 items-center">
-              <span className="input w-16 text-center bg-gray-50 text-gray-500 font-mono text-sm flex items-center justify-center">{prefixe}</span>
+              <span className="input w-16 text-center bg-gray-50 text-gray-500 tabular-nums text-sm flex items-center justify-center">{prefixe}</span>
               <input className="input flex-1" value={form.numero_piece_logiciel} onChange={f('numero_piece_logiciel')}
                 placeholder="numéro dans logiciel compta" />
             </div>

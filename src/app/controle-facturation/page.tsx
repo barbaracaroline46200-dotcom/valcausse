@@ -262,7 +262,7 @@ export default function ControleFacturationPage() {
                             <td className="table-cell font-medium">{l.produit}</td>
                             <td className="table-cell">
                               {l.contratId
-                                ? <a href={`/contrats/${l.contratId}`} className="text-green-700 hover:underline">{l.numeroContrat}</a>
+                                ? <a href={`/contrats/${l.contratId}`} className="text-accent hover:underline font-semibold">{l.numeroContrat}</a>
                                 : l.numeroContrat}
                             </td>
                             <td className="table-cell text-right font-semibold">{formatTonnes(l.quantite)}</td>
@@ -342,7 +342,7 @@ export default function ControleFacturationPage() {
                             <td className="table-cell font-medium">{l.produit}</td>
                             <td className="table-cell">
                               {l.contratId
-                                ? <a href={`/contrats/${l.contratId}`} className="text-green-700 hover:underline">{l.numeroContrat}</a>
+                                ? <a href={`/contrats/${l.contratId}`} className="text-accent hover:underline font-semibold">{l.numeroContrat}</a>
                                 : l.numeroContrat}
                             </td>
                             <td className="table-cell text-right font-semibold">{formatTonnes(l.quantite)}</td>
@@ -456,7 +456,7 @@ export default function ControleFacturationPage() {
                         <td className="table-cell font-medium">{l.produit}</td>
                         <td className="table-cell">
                           {l.contratId
-                            ? <a href={`/contrats/${l.contratId}`} className="text-green-700 hover:underline">{l.numeroContrat}</a>
+                            ? <a href={`/contrats/${l.contratId}`} className="text-accent hover:underline font-semibold">{l.numeroContrat}</a>
                             : l.numeroContrat}
                         </td>
                         <td className="table-cell text-right font-semibold">{formatTonnes(l.quantite)}</td>

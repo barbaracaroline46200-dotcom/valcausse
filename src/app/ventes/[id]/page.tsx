@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { Loader2, Pencil, ArrowLeft, Link2, CheckCircle, RotateCcw, Plus, Trash2 } from 'lucide-react'
@@ -38,7 +39,7 @@ export default function VenteDetailPage() {
 
   useEffect(() => { reload() }, [id])
 
-  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="animate-spin" size={32} /></div>
+  if (loading) return <PageSkeleton />
   if (!vente || vente.error) return <div className="p-8 text-red-600">Contrat de vente introuvable.</div>
 
   const livraisons = vente.livraisons ?? []
@@ -155,7 +156,7 @@ export default function VenteDetailPage() {
             {liens.map((l: any) => (
               <div key={l.id} className="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-3">
                 <div>
-                  <Link href={`/contrats/${l.contrat_achat.id}`} className="font-semibold text-green-700 hover:underline">
+                  <Link href={`/contrats/${l.contrat_achat.id}`} className="text-accent hover:underline font-semibold">
                     {l.contrat_achat.numero_contrat}
                   </Link>
                   <span className="ml-2 text-sm text-gray-500">

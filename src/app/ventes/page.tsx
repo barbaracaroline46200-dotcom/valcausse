@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, useMemo } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Plus, Loader2, ShoppingCart, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
@@ -103,7 +104,7 @@ export default function VentesPage() {
     { key: 'agriculteur', label: 'Agriculteur', options: agriculteurs.map(a => ({ value: a.id, label: a.nom })), value: filtAgriculteur, onChange: setFiltAgriculteur },
   ]
 
-  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="animate-spin text-green-600" size={32} /></div>
+  if (loading) return <PageSkeleton title="Contrats de vente" />
 
   return (
     <div className="space-y-6 pb-10">
@@ -167,19 +168,19 @@ export default function VentesPage() {
                 return (
                 <tr key={v.id} className="table-row">
                   <td className="table-cell font-semibold">
-                    <Link href={`/ventes/${v.id}`} className="text-green-700 hover:underline">
+                    <Link href={`/ventes/${v.id}`} className="text-accent hover:underline font-semibold">
                       {v.numero_contrat || <span className="text-gray-400 italic text-xs">Sans n°</span>}
                     </Link>
                   </td>
                   <td className="table-cell font-medium">
                     {v.destination_silo
-                      ? <span className="inline-flex items-center gap-1 text-amber-700 text-xs font-medium">🏚 {v.silo_nom ?? 'Silo'}</span>
+                      ? <span className="inline-flex items-center gap-1 text-amber-700 text-xs font-medium">{v.silo_nom ?? 'Silo'}</span>
                       : ([v.agriculteur?.civilite, v.agriculteur?.nom].filter(Boolean).join(' ') || '—')}
                   </td>
                   <td className="table-cell">{v.produit?.nom ?? '—'}</td>
                   <td className="table-cell">
                     {v.contrat_achat ? (
-                      <Link href={`/contrats/${v.contrat_achat_id}`} className="text-green-700 hover:underline text-sm">
+                      <Link href={`/contrats/${v.contrat_achat_id}`} className="text-accent hover:underline text-sm font-semibold">
                         {v.contrat_achat.numero_contrat}
                       </Link>
                     ) : (

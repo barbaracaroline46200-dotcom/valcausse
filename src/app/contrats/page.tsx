@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, useMemo } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Plus, Loader2, FileText, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
@@ -173,7 +174,7 @@ export default function ContratsPage() {
     setFiltFamille(''); setFiltStatut(''); setFiltProduit(''); setFiltFournisseur(''); setFiltTransporteur(''); setFiltAgriculteur(''); setFiltCourtier('')
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="animate-spin text-green-600" size={32} /></div>
+  if (loading) return <PageSkeleton title={"Contrats d'achat"} />
 
   return (
     <div className="space-y-6 pb-10">
@@ -269,7 +270,7 @@ export default function ContratsPage() {
                 return (
                   <tr key={c.id} className="table-row">
                     <td className="table-cell">
-                      <Link href={`/contrats/${c.id}`} className="font-semibold text-green-700 hover:underline">
+                      <Link href={`/contrats/${c.id}`} className="text-accent hover:underline font-semibold">
                         {c.numero_contrat}
                       </Link>
                       {c.note_alerte && <span className="ml-1.5"><AlerteNote note={c.note_alerte} /></span>}
@@ -289,7 +290,7 @@ export default function ContratsPage() {
                             {(c.contrats_vente as any[]).map((cv: any) => (
                               <span key={cv.id} className="text-xs leading-tight">
                                 {cv.destination_silo
-                                  ? <span className="font-semibold text-amber-700">🏚 {cv.silo_nom}</span>
+                                  ? <span className="font-semibold text-amber-700">{cv.silo_nom}</span>
                                   : <>
                                       <span className="font-semibold text-green-700">{cv.numero_contrat}</span>
                                       {cv.agriculteur?.nom && <span className="text-gray-500"> · {cv.agriculteur.nom}</span>}
@@ -342,7 +343,7 @@ export default function ContratsPage() {
                     </td>
                     <td className="table-cell"><BadgeStatut statut={c.statut} /></td>
                     <td className="table-cell">
-                      <Link href={`/contrats/${c.id}`} className="text-xs text-green-700 hover:underline font-medium">
+                      <Link href={`/contrats/${c.id}`} className="text-xs text-accent hover:underline font-semibold">
                         Voir →
                       </Link>
                     </td>

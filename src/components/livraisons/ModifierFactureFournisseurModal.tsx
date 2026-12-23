@@ -79,7 +79,7 @@ export default function ModifierFactureFournisseurModal({ facture, onClose, onSa
           <div className="col-span-2">
             <label className="label">N° {prefixe} dans Atys</label>
             <div className="flex gap-1 items-center">
-              <span className="input w-16 text-center bg-gray-50 text-gray-500 font-mono text-sm flex items-center justify-center">{prefixe}</span>
+              <span className="input w-16 text-center bg-gray-50 text-gray-500 tabular-nums text-sm flex items-center justify-center">{prefixe}</span>
               <input className="input flex-1" value={form.numero_piece_logiciel_num} onChange={f('numero_piece_logiciel_num')} placeholder="numéro dans logiciel compta" />
             </div>
           </div>

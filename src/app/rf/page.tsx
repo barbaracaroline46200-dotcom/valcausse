@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, useCallback } from 'react'
 import { usePathname } from 'next/navigation'
 import { FileWarning, Loader2 } from 'lucide-react'
@@ -24,11 +25,7 @@ export default function RfPage() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-64">
-      <Loader2 className="animate-spin text-green-600" size={32} />
-    </div>
-  )
+  if (loading) return <PageSkeleton title="RF à récupérer" />
 
   const negoce = rfManquants.filter((f: any) => f.contrat_achat?.famille === 'negoce')
   const appro  = rfManquants.filter((f: any) => f.contrat_achat?.famille === 'appro')
@@ -72,7 +69,7 @@ export default function RfPage() {
                   <td className="table-cell font-medium">{f.contrat_achat?.fournisseur?.nom ?? '—'}</td>
                   <td className="table-cell">{f.contrat_achat?.produit?.nom ?? '—'}</td>
                   <td className="table-cell">
-                    <a href={`/contrats/${f.contrat_achat?.id}`} className="text-green-700 hover:underline text-sm">{f.contrat_achat?.numero_contrat}</a>
+                    <a href={`/contrats/${f.contrat_achat?.id}`} className="text-accent hover:underline text-sm font-semibold">{f.contrat_achat?.numero_contrat}</a>
                   </td>
                   <td className="table-cell">{f.numero_facture ?? '—'}</td>
                   <td className="table-cell">{formatDate(f.date_facture)}</td>
@@ -107,7 +104,7 @@ export default function RfPage() {
                   <td className="table-cell font-medium">{f.contrat_achat?.fournisseur?.nom ?? '—'}</td>
                   <td className="table-cell">{f.contrat_achat?.produit?.nom ?? '—'}</td>
                   <td className="table-cell">
-                    <a href={`/contrats/${f.contrat_achat?.id}`} className="text-green-700 hover:underline text-sm">{f.contrat_achat?.numero_contrat}</a>
+                    <a href={`/contrats/${f.contrat_achat?.id}`} className="text-accent hover:underline text-sm font-semibold">{f.contrat_achat?.numero_contrat}</a>
                   </td>
                   <td className="table-cell">{f.numero_facture ?? '—'}</td>
                   <td className="table-cell">{formatDate(f.date_facture)}</td>

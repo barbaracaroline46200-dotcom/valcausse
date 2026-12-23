@@ -104,7 +104,7 @@ export default function SaisirFactureFournisseurModal({ livraison, onClose, onSa
           <div>
             <label className="label">Pièce logiciel ({prefixeDefaut})</label>
             <div className="flex gap-1">
-              <input className="input w-16 text-center font-mono" value={form.prefixe} onChange={f('prefixe')} />
+              <input className="input w-16 text-center tabular-nums" value={form.prefixe} onChange={f('prefixe')} />
               <span className="flex items-center text-gray-400 text-sm px-1">+</span>
               <input className="input flex-1" value={form.numero_piece_logiciel ?? ''} onChange={f('numero_piece_logiciel')} placeholder="numéro saisi dans logiciel compta" />
             </div>

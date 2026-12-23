@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState } from 'react'
 import { BookOpen, Plus, Loader2, Users, Wheat, Truck, UserCheck, Package, Pencil, Trash2 } from 'lucide-react'
 import { useAdmin } from '@/components/ui/AdminProvider'
@@ -127,7 +128,7 @@ export default function ReferentielsPage() {
     </div>
   )
 
-  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="animate-spin text-green-600" size={32} /></div>
+  if (loading) return <PageSkeleton title="Référentiels" />
 
   return (
     <div className="space-y-6 pb-10">

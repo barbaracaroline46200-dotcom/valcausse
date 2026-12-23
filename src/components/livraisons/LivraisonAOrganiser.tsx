@@ -138,7 +138,7 @@ export default function LivraisonAOrganiser({ livraison: l, moisCourant, moisSui
               <AlertTriangle size={11} /> N° MAD manquant
             </span>
           )}
-          <a href={lienContrat} className="text-xs text-green-700 hover:underline">{numeroContratAffiche}</a>
+          <a href={lienContrat} className="text-xs text-accent hover:underline font-semibold">{numeroContratAffiche}</a>
           {l.note_alerte && <AlerteNote note={l.note_alerte} size={14} />}
           {ca?.note_alerte && <AlerteNote note={`Contrat : ${ca.note_alerte}`} size={14} />}
           {isAdmin && onDelete && (
@@ -256,7 +256,7 @@ export default function LivraisonAOrganiser({ livraison: l, moisCourant, moisSui
             <span className={`text-xs font-semibold ${etapeActive === 3 ? 'text-green-700' : 'text-gray-700'}`}>🚛 Transporteur confirmé</span>
           </div>
           {transporteurEffectif?.telephone && (
-            <a href={`tel:${transporteurEffectif.telephone}`} className="inline-flex items-center gap-1 text-xs font-medium text-green-700 hover:underline mb-2">
+            <a href={`tel:${transporteurEffectif.telephone}`} className="inline-flex items-center gap-1 text-xs text-accent hover:underline mb-2 font-semibold">
               📞 {transporteurEffectif.telephone}
             </a>
           )}

@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, useMemo } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Archive, Loader2, RotateCcw } from 'lucide-react'
@@ -118,7 +119,7 @@ export default function ArchivesPage() {
     charger()
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="animate-spin text-green-600" size={32} /></div>
+  if (loading) return <PageSkeleton title="Archives" />
 
   return (
     <div className="space-y-6 pb-10">
@@ -186,7 +187,7 @@ export default function ArchivesPage() {
                     return (
                       <tr key={c.id} className="table-row opacity-80">
                         <td className="table-cell">
-                          <Link href={`/contrats/${c.id}`} className="font-semibold text-green-700 hover:underline">
+                          <Link href={`/contrats/${c.id}`} className="text-accent hover:underline font-semibold">
                             {c.numero_contrat}
                           </Link>
                           {c.note_alerte && <span className="ml-1.5"><AlerteNote note={c.note_alerte} /></span>}
@@ -262,13 +263,13 @@ export default function ArchivesPage() {
                   {filteredVentes.map(v => (
                     <tr key={v.id} className="table-row opacity-80">
                       <td className="table-cell font-semibold">
-                        <Link href={`/ventes/${v.id}`} className="text-green-700 hover:underline">{v.numero_contrat}</Link>
+                        <Link href={`/ventes/${v.id}`} className="text-accent hover:underline font-semibold">{v.numero_contrat}</Link>
                       </td>
                       <td className="table-cell font-medium">{v.agriculteur?.nom ?? '—'}</td>
                       <td className="table-cell">{v.produit?.nom ?? '—'}</td>
                       <td className="table-cell">
                         {v.contrat_achat ? (
-                          <Link href={`/contrats/${v.contrat_achat_id}`} className="text-green-700 hover:underline text-sm">
+                          <Link href={`/contrats/${v.contrat_achat_id}`} className="text-accent hover:underline text-sm font-semibold">
                             {v.contrat_achat.numero_contrat}
                           </Link>
                         ) : (

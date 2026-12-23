@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import { usePathname } from 'next/navigation'
 import { Receipt, Loader2, Trash2, CheckSquare, Square } from 'lucide-react'
@@ -148,11 +149,7 @@ export default function FacturationPage() {
   const [onglet, setOnglet] = useState<'transport' | 'fournisseur' | 'client'>('transport')
   const [sousOngletClient, setSousOngletClient] = useState<'verif' | 'saisir'>('verif')
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-64">
-      <Loader2 className="animate-spin text-green-600" size={32} />
-    </div>
-  )
+  if (loading) return <PageSkeleton title="Facturation en attente" />
 
   return (
     <div className="space-y-6 pb-10">
@@ -315,9 +312,9 @@ export default function FacturationPage() {
                             )}
                             <td className="table-cell">
                               {ca
-                                ? <a href={`/contrats/${ca.id}`} className="text-green-700 hover:underline text-sm" onClick={e => e.stopPropagation()}>{ca.numero_contrat}</a>
+                                ? <a href={`/contrats/${ca.id}`} className="text-accent hover:underline text-sm font-semibold" onClick={e => e.stopPropagation()}>{ca.numero_contrat}</a>
                                 : l.contrat_vente
-                                  ? <a href={`/ventes/${l.contrat_vente.id}`} className="text-green-700 hover:underline text-sm" onClick={e => e.stopPropagation()}>{l.contrat_vente.numero_contrat || 'Départ silo'}</a>
+                                  ? <a href={`/ventes/${l.contrat_vente.id}`} className="text-accent hover:underline text-sm font-semibold" onClick={e => e.stopPropagation()}>{l.contrat_vente.numero_contrat || 'Départ silo'}</a>
                                   : <span className="text-gray-400 text-sm">—</span>}
                               {l.note_alerte && <span className="ml-1"><AlerteNote note={l.note_alerte} size={13} /></span>}
                               {ca?.note_alerte && <span className="ml-1"><AlerteNote note={`Contrat : ${ca.note_alerte}`} size={13} /></span>}
@@ -455,7 +452,7 @@ export default function FacturationPage() {
                             </td>
                             <td className="table-cell font-medium">{ca?.produit?.nom ?? '—'}</td>
                             <td className="table-cell">
-                              <a href={`/contrats/${ca?.id}`} className="text-green-700 hover:underline text-sm" onClick={e => e.stopPropagation()}>{ca?.numero_contrat}</a>
+                              <a href={`/contrats/${ca?.id}`} className="text-accent hover:underline text-sm font-semibold" onClick={e => e.stopPropagation()}>{ca?.numero_contrat}</a>
                               {l.note_alerte && <span className="ml-1"><AlerteNote note={l.note_alerte} size={13} /></span>}
                               {ca?.note_alerte && <span className="ml-1"><AlerteNote note={`Contrat : ${ca.note_alerte}`} size={13} /></span>}
                             </td>
@@ -543,7 +540,7 @@ export default function FacturationPage() {
                           <td className="table-cell font-medium">{ca?.produit?.nom ?? cv?.produit?.nom ?? '—'}</td>
                           <td className="table-cell">
                             {cv
-                              ? <a href={`/ventes/${cv.id}`} className="text-green-700 hover:underline text-sm">{cv.numero_contrat || 'Sans n°'}</a>
+                              ? <a href={`/ventes/${cv.id}`} className="text-accent hover:underline text-sm font-semibold">{cv.numero_contrat || 'Sans n°'}</a>
                               : <span className="text-gray-400 text-sm">—</span>}
                             {l.note_alerte && <span className="ml-1"><AlerteNote note={l.note_alerte} size={13} /></span>}
                             {ca?.note_alerte && <span className="ml-1"><AlerteNote note={`Contrat achat : ${ca.note_alerte}`} size={13} /></span>}
@@ -634,7 +631,7 @@ export default function FacturationPage() {
                           <td className="table-cell font-medium">{ca?.produit?.nom ?? cv?.produit?.nom ?? '—'}</td>
                           <td className="table-cell">
                             {cv
-                              ? <a href={`/ventes/${cv.id}`} className="text-green-700 hover:underline text-sm" onClick={e => e.stopPropagation()}>{cv.numero_contrat || 'Sans n°'}</a>
+                              ? <a href={`/ventes/${cv.id}`} className="text-accent hover:underline text-sm font-semibold" onClick={e => e.stopPropagation()}>{cv.numero_contrat || 'Sans n°'}</a>
                               : <span className="text-gray-400 text-sm">—</span>}
                             {l.note_alerte && <span className="ml-1"><AlerteNote note={l.note_alerte} size={13} /></span>}
                             {ca?.note_alerte && <span className="ml-1"><AlerteNote note={`Contrat achat : ${ca.note_alerte}`} size={13} /></span>}

@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 // v2
 import { getDashboardData } from './actions'
 import { useEffect, useState, useCallback } from 'react'
@@ -10,6 +11,8 @@ import CalendrierLivraisons from '@/components/ui/CalendrierLivraisons'
 import { useAdmin } from '@/components/ui/AdminProvider'
 import Link from 'next/link'
 import NouveauContratModal from '@/components/contrats/NouveauContratModal'
+import { couleurCereale } from '@/lib/theme'
+import { cn } from '@/lib/utils'
 
 function MadTable({ livraisons, onSaved }: { livraisons: any[], onSaved: () => void }) {
   const [vals, setVals] = useState<Record<string, string>>({})
@@ -46,7 +49,7 @@ function MadTable({ livraisons, onSaved }: { livraisons: any[], onSaved: () => v
           return (
             <tr key={l.id} className="table-row">
               <td className="table-cell">
-                <a href={`/contrats/${ca?.id}`} className="font-medium text-green-700 hover:underline">{ca?.numero_contrat}</a>
+                <a href={`/contrats/${ca?.id}`} className="text-accent hover:underline font-semibold">{ca?.numero_contrat}</a>
               </td>
               <td className="table-cell">{ca?.produit?.nom ?? '—'}</td>
               <td className="table-cell">{ca?.fournisseur?.nom ?? '—'}</td>
@@ -148,11 +151,7 @@ export default function DashboardPage() {
     window.location.reload()
   }
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-64">
-      <Loader2 className="animate-spin text-green-600" size={32} />
-    </div>
-  )
+  if (loading) return <PageSkeleton title="Tableau de bord" kpis={4} />
 
   // Calculs statistiques année agricole
   const allContrats = data?.contrats ?? []
@@ -221,50 +220,63 @@ export default function DashboardPage() {
         ✓ {toast}
       </div>
     )}
-    <div className="space-y-8 pb-10">
-      <div className="flex items-end justify-between flex-wrap gap-3">
+    <div className="space-y-6 pb-10 max-w-[1400px]">
+      <div className="flex items-end justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold" style={{ color: 'var(--accent)' }}>Tableau de bord</h1>
-          <p className="text-gray-500 text-sm mt-0.5">{new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1 className="page-title">Tableau de bord</h1>
+          <p className="page-subtitle">Campagne {filtAnnee} · {contratsEnCours} contrat{contratsEnCours > 1 ? 's' : ''} en cours</p>
         </div>
         <div className="flex items-center gap-3">
+          <label className="flex items-center gap-2 text-[13px] text-gray-500">
+            Année agricole
+            <select value={filtAnnee} onChange={e => setFiltAnnee(e.target.value)} className="input w-32 font-semibold">
+              {anneesDisponibles.map(a => (
+                <option key={a} value={a}>{a}</option>
+              ))}
+            </select>
+          </label>
           {isAdmin && (
             <button onClick={() => setShowNouveauContrat(true)} className="btn-primary">
               <Plus size={16} /> Nouveau contrat
             </button>
           )}
-          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Année agricole</span>
-          <select
-            value={filtAnnee}
-            onChange={e => setFiltAnnee(e.target.value)}
-            className="input w-32 text-sm font-semibold py-1.5"
-            style={{ color: 'var(--accent)', borderColor: 'rgb(var(--accent-rgb) / 0.3)' }}
-          >
-            {anneesDisponibles.map(a => (
-              <option key={a} value={a}>{a}</option>
-            ))}
-          </select>
         </div>
       </div>
 
+      {/* Chiffres clés */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {([
+          { label: 'Contrats en cours', value: String(contratsEnCours), sub: alertes.length > 0 ? `dont ${alertes.length} en alerte` : 'campagne active' },
+          { label: 'Contrats clos',     value: String(contratsClos),    sub: 'soldés cette année' },
+          { label: 'Négoce livré',      value: formatTonnes(parFamille.negoce.livre), sub: 'cumul année agricole', dot: 'bg-brun-600' },
+          { label: 'Appro livré',       value: formatTonnes(parFamille.appro.livre),  sub: 'cumul année agricole', dot: 'bg-or-500' },
+        ] as { label: string; value: string; sub: string; dot?: string }[]).map(item => (
+          <div key={item.label} className="card flex flex-col gap-1.5">
+            <span className="text-[13px] text-gray-500 flex items-center gap-1.5">
+              {item.dot && <span className={cn('w-2 h-2 rounded-sm', item.dot)} />}
+              {item.label}
+            </span>
+            <span className="text-[28px] leading-tight font-bold tracking-tight text-gray-900 tabular-nums whitespace-nowrap">{item.value}</span>
+            <span className="text-xs text-gray-500">{item.sub}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-4 items-stretch">
       {/* Bloc Agenda du jour — admin uniquement */}
       {isAdmin && (agendaToday.length > 0) && (
-        <div className="rounded-xl border-2 p-4" style={{ borderColor: 'var(--accent-2)', backgroundColor: '#FFFCF3' }}>
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <CalendarDays size={18} style={{ color: 'var(--accent-2)' }} />
-              <span className="font-bold text-sm" style={{ color: 'var(--accent)' }}>
-                À faire — {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
-              </span>
-            </div>
-            <Link href="/agenda" className="text-xs font-medium hover:underline" style={{ color: 'var(--accent-2)' }}>
-              Voir l'agenda →
-            </Link>
+        <section className="card-section flex-[1_1_380px] flex flex-col">
+          <div className="card-header">
+            <CalendarDays size={16} className="text-gray-500" />
+            <h2 className="card-title">À faire aujourd&apos;hui</h2>
+            <span className="chip-warn tabular-nums">{agendaToday.length}</span>
+            <Link href="/agenda" className="ml-auto text-[13px] font-medium text-accent hover:underline">Voir l&apos;agenda</Link>
           </div>
-          <div className="space-y-2">
+          <div className="divide-y divide-gray-100">
             {agendaToday.map((note: any) => (
-              <div key={note.id} className="flex items-start gap-2.5">
+              <div key={note.id} className="flex items-start gap-3 px-5 py-3">
                 <button
+                  aria-label={note.fait ? 'Marquer comme non fait' : 'Marquer comme fait'}
                   onClick={async () => {
                     await fetch(`/api/agenda/${note.id}`, {
                       method: 'PATCH',
@@ -276,75 +288,44 @@ export default function DashboardPage() {
                   className="mt-0.5 flex-shrink-0"
                 >
                   {note.fait
-                    ? <CheckCircle2 size={18} className="text-green-500" />
-                    : <Circle size={18} style={{ color: 'var(--accent-2)' }} />
+                    ? <CheckCircle2 size={18} className="text-green-600" />
+                    : <Circle size={18} className="text-gray-400 hover:text-accent" />
                   }
                 </button>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className={`text-sm font-semibold ${note.fait ? 'line-through text-gray-400' : 'text-gray-800'}`}>{note.titre}</p>
-                    {note.date_note !== todayStr() && (
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-red-100 text-red-600 font-medium flex-shrink-0">
-                        {formatDate(note.date_note)}
-                      </span>
-                    )}
-                  </div>
-                  {note.contenu && <p className={`text-xs mt-0.5 ${note.fait ? 'text-gray-300' : 'text-gray-500'}`}>{note.contenu}</p>}
+                  <p className={`text-sm font-semibold ${note.fait ? 'line-through text-gray-400' : 'text-gray-900'}`}>{note.titre}</p>
+                  {note.contenu && <p className={`text-[13px] mt-0.5 ${note.fait ? 'text-gray-400' : 'text-gray-600'}`}>{note.contenu}</p>}
                 </div>
+                {note.date_note !== todayStr() && (
+                  <span className="text-xs font-semibold text-red-600 whitespace-nowrap tabular-nums">en retard · {formatDate(note.date_note)}</span>
+                )}
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Résumé année — cartes horizontales style mockup */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {([
-          { label: 'Contrats en cours', value: contratsEnCours,                     sub: 'campagne active',      Icon: ClipboardList, iconBg: '#FBF1DC', iconColor: '#a37514' },
-          { label: 'Contrats clos',     value: contratsClos,                         sub: 'soldés cette année',   Icon: CheckCircle,   iconBg: '#E8F1EA', iconColor: '#2F6B3E' },
-          { label: 'Négoce livré',      value: formatTonnes(parFamille.negoce.livre), sub: 'cumul année agricole', Icon: Wheat,         iconBg: '#fde8e5', iconColor: 'var(--accent)' },
-          { label: 'Appro livré',       value: formatTonnes(parFamille.appro.livre),  sub: 'cumul année agricole', Icon: Sprout,        iconBg: '#dbeafe', iconColor: '#244A62' },
-        ] as any[]).map(item => (
-          <div key={item.label} className="card flex items-center gap-4">
-            <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: item.iconBg }}>
-              <item.Icon size={22} style={{ color: item.iconColor }} />
-            </div>
-            <div className="min-w-0">
-              <div className="text-2xl font-bold text-gray-900 leading-tight">{item.value}</div>
-              <div className="text-xs font-semibold text-gray-600 leading-tight mt-0.5">{item.label}</div>
-              <div className="text-[11px] text-gray-400 leading-tight">{item.sub}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Graphique par produit — barres CSS style mockup */}
+      {/* Graphique par produit — couleur fixe par céréale */}
       {chartData.length > 0 && (
-        <div className="card">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: '#FBF1DC' }}>
-              <TrendingUp size={18} style={{ color: '#a37514' }} />
-            </div>
-            <div>
-              <h2 className="font-bold text-gray-800">Tonnage livré par produit</h2>
-              <p className="text-xs text-gray-400">Année agricole {filtAnnee}</p>
-            </div>
+        <section className="card-section flex-[1_1_440px] flex flex-col">
+          <div className="card-header">
+            <h2 className="card-title">Tonnage livré par produit</h2>
+            <span className="ml-auto text-xs text-gray-500">Année agricole {filtAnnee}</span>
           </div>
           {(() => {
-            const max = Math.max(...chartData.map(d => d.tonnes))
-            const BAR_COLORS = ['var(--accent)','var(--accent-2)','var(--accent)','var(--accent-2)','var(--accent)','var(--accent-2)','var(--accent)','var(--accent-2)']
+            const max = Math.max(...chartData.map(d => d.tonnes), 1)
             return (
-              <div className="space-y-3">
-                {chartData.map((d, i) => (
-                  <div key={d.nom} className="flex items-center gap-3">
-                    <span className="text-sm text-gray-600 w-28 flex-shrink-0 text-right">{d.nom}</span>
-                    <div className="flex-1 h-6 rounded-full overflow-hidden" style={{ backgroundColor: '#f3f0ee' }}>
+              <div className="px-5 py-4 grid grid-cols-[minmax(110px,170px)_1fr_auto] gap-x-4 gap-y-3 items-center">
+                {chartData.map(d => (
+                  <div key={d.nom} className="contents">
+                    <span className="text-[13px] text-gray-700 truncate" title={d.nom}>{d.nom}</span>
+                    <div className="h-2.5 rounded-full bg-gray-100 overflow-hidden">
                       <div
                         className="h-full rounded-full transition-all duration-500"
-                        style={{ width: `${(d.tonnes / max) * 100}%`, backgroundColor: BAR_COLORS[i % BAR_COLORS.length] }}
+                        style={{ width: `${(d.tonnes / max) * 100}%`, backgroundColor: couleurCereale(d.nom).dot }}
                       />
                     </div>
-                    <span className="text-sm font-semibold text-gray-700 w-20 flex-shrink-0">
+                    <span className="text-[13px] font-semibold text-gray-900 tabular-nums text-right whitespace-nowrap">
                       {d.tonnes.toLocaleString('fr-FR')} t
                     </span>
                   </div>
@@ -352,8 +333,9 @@ export default function DashboardPage() {
               </div>
             )
           })()}
-        </div>
+        </section>
       )}
+      </div>
 
       {/* Calendrier des livraisons */}
       <CalendrierLivraisons />
@@ -404,8 +386,8 @@ export default function DashboardPage() {
             {selectedTransporteur && (() => {
               const t = transporteurs.find((t: any) => t.id === selectedTransporteur)
               return t?.telephone ? (
-                <a href={`tel:${t.telephone}`} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: 'var(--accent-2)' }}>
-                  📞 {t.telephone}
+                <a href={`tel:${t.telephone}`} className="btn-primary">
+                  <Phone size={14} /> {t.telephone}
                 </a>
               ) : null
             })()}
@@ -463,10 +445,10 @@ export default function DashboardPage() {
                     {l.type === 'realisee'
                       ? <span className="badge-clos text-xs">Réalisée</span>
                       : isEnRetard
-                        ? <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700">⚠️ En retard</span>
+                        ? <span className="chip-danger">En retard</span>
                         : isOrganisee
                           ? <span className="badge-en_cours text-xs">Planifiée</span>
-                          : <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">À organiser</span>
+                          : <span className="chip-neutral">À organiser</span>
                     }
                   </td>
                   <td className="table-cell text-sm">
@@ -476,13 +458,13 @@ export default function DashboardPage() {
                       </span>
                     ) : '—'}
                   </td>
-                  <td className="table-cell font-mono text-xs">{l.contrat_achat?.numero_contrat ?? '—'}</td>
+                  <td className="table-cell tabular-nums text-xs">{l.contrat_achat?.numero_contrat ?? '—'}</td>
                   <td className="table-cell text-xs text-gray-500">{l.contrat_achat?.reference_fournisseur ?? '—'}</td>
                   <td className="table-cell text-sm">{l.contrat_achat?.fournisseur?.nom ?? '—'}</td>
                   <td className="table-cell text-sm">
                     {(() => {
                       const cv = (l.contrat_achat?.contrats_vente ?? []).find((cv: any) => cv.id === l.contrat_vente_id)
-                      if (cv?.destination_silo) return <span className="text-amber-700 text-xs">🏚 {cv.silo_nom ?? 'Silo'}</span>
+                      if (cv?.destination_silo) return <span className="text-amber-700 text-xs">{cv.silo_nom ?? 'Silo'}</span>
                       return cv?.agriculteur?.nom ?? <span className="text-gray-300">—</span>
                     })()}
                   </td>
@@ -560,14 +542,14 @@ export default function DashboardPage() {
                 const proche = debut && !demarre ? debut <= new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) : false
                 return (
                   <tr key={c.id} className="table-row">
-                    <td className="table-cell"><a href={`/contrats/${c.id}`} className="font-medium text-green-700 hover:underline">{c.numero_contrat}</a></td>
+                    <td className="table-cell"><a href={`/contrats/${c.id}`} className="text-accent hover:underline font-semibold">{c.numero_contrat}</a></td>
                     <td className="table-cell">{c.produit?.nom ?? '—'}</td>
                     <td className="table-cell text-sm">{c.fournisseur?.nom ?? '—'}</td>
                     <td className="table-cell">{formatTonnes(c.quantite_totale)}</td>
                     <td className="table-cell">
                       {debut ? (
                         <span className={`font-semibold ${demarre ? 'text-red-600' : proche ? 'text-orange-600' : 'text-gray-600'}`}>
-                          {formatDate(c.date_debut)}{demarre ? ' ⚠️ Déjà commencé' : proche ? ' ⚠️' : ''}
+                          {formatDate(c.date_debut)}{demarre ? ' · déjà commencé' : proche ? ' · bientôt' : ''}
                         </span>
                       ) : <span className="text-gray-300">Pas de date</span>}
                     </td>
@@ -600,13 +582,13 @@ export default function DashboardPage() {
               {contratsDisponibles.map((c: any) => (
                 <tr key={c.id} className="table-row">
                   <td className="table-cell">
-                    <a href={`/contrats/${c.id}`} className="font-medium text-green-700 hover:underline">{c.numero_contrat}</a>
+                    <a href={`/contrats/${c.id}`} className="text-accent hover:underline font-semibold">{c.numero_contrat}</a>
                   </td>
                   <td className="table-cell">{c.produit?.nom ?? '—'}</td>
                   <td className="table-cell text-sm">{c.fournisseur?.nom ?? '—'}</td>
                   <td className="table-cell text-sm text-gray-500">{formatTonnes(c.quantite_totale)}</td>
                   <td className="table-cell">
-                    <span className="font-bold text-base" style={{ color: '#244A62' }}>{formatTonnes(c.disponible)}</span>
+                    <span className="font-semibold text-blue-600 tabular-nums">{formatTonnes(c.disponible)}</span>
                   </td>
                 </tr>
               ))}
@@ -640,7 +622,7 @@ export default function DashboardPage() {
                 return (
                   <tr key={c.id} className="table-row">
                     <td className="table-cell">
-                      <a href={`/contrats/${c.id}`} className="font-medium text-green-700 hover:underline">{c.numero_contrat}</a>
+                      <a href={`/contrats/${c.id}`} className="text-accent hover:underline font-semibold">{c.numero_contrat}</a>
                     </td>
                     <td className="table-cell">{c.produit?.nom ?? '—'}</td>
                     <td className="table-cell">{c.fournisseur?.nom ?? '—'}</td>
@@ -650,11 +632,10 @@ export default function DashboardPage() {
                     <td className="table-cell">
                       <span className={depasse ? 'text-red-600 font-semibold' : 'text-orange-600 font-medium'}>
                         {formatDate(c.date_fin)}
-                        {depasse && ' ⚠️'}
                       </span>
                     </td>
                     <td className="table-cell">
-                      <span className="text-red-600 font-bold text-base">{formatTonnes(rel)}</span>
+                      <span className="text-red-600 font-semibold tabular-nums">{formatTonnes(rel)}</span>
                     </td>
                   </tr>
                 )
@@ -684,7 +665,7 @@ export default function DashboardPage() {
               {ventesSansSource.map((v: any) => (
                 <tr key={v.id} className="table-row">
                   <td className="table-cell">
-                    <a href={`/ventes/${v.id}`} className="font-medium text-green-700 hover:underline">{v.numero_contrat}</a>
+                    <a href={`/ventes/${v.id}`} className="text-accent hover:underline font-semibold">{v.numero_contrat}</a>
                   </td>
                   <td className="table-cell">{v.produit?.nom ?? '—'}</td>
                   <td className="table-cell">{v.agriculteur?.nom ?? '—'}</td>
@@ -696,7 +677,7 @@ export default function DashboardPage() {
                   <td className="table-cell text-sm">{v.date_debut ? formatDate(v.date_debut) : <span className="text-gray-300">—</span>}</td>
                   <td className="table-cell text-sm">{v.date_fin ? formatDate(v.date_fin) : <span className="text-gray-300">—</span>}</td>
                   <td className="table-cell">
-                    <span className="text-red-600 font-bold text-base">{formatTonnes(v.reliquat)}</span>
+                    <span className="text-red-600 font-semibold tabular-nums">{formatTonnes(v.reliquat)}</span>
                   </td>
                 </tr>
               ))}
@@ -718,12 +699,12 @@ export default function DashboardPage() {
   )
 }
 
-// Couleurs de sections aux couleurs Valcausse
-const SECTION_COLORS = {
-  orange: { bg: 'var(--accent-2)', light: '#fff8f0', border: '#f5d08c' },
-  red:    { bg: '#A8281E', light: '#fef2f2', border: '#fecaca' },
-  blue:   { bg: '#2D5B78', light: '#eff6fb', border: '#a8d2e8' },
-  brun:   { bg: 'var(--accent)', light: 'var(--accent-soft)', border: 'rgb(var(--accent-rgb) / 0.3)' },
+// En-têtes de sections : neutres, seule la pastille de compte porte le sens
+const SECTION_CHIP = {
+  orange: 'chip-warn',
+  red:    'chip-danger',
+  blue:   'chip-info',
+  brun:   'chip-neutral',
 }
 
 function Section({ icon, title, count, color, subtitle, children, collapsible, defaultCollapsed }: {
@@ -736,45 +717,25 @@ function Section({ icon, title, count, color, subtitle, children, collapsible, d
   collapsible?: boolean
   defaultCollapsed?: boolean
 }) {
-  const c = SECTION_COLORS[color]
   const [collapsed, setCollapsed] = useState(!!defaultCollapsed)
+  const Head = collapsible ? 'button' : 'div'
   return (
-    <div className="card-section overflow-hidden">
-      <div
-        className="px-5 py-4 border-b border-gray-100 flex items-center gap-3"
-        style={{ backgroundColor: c.light, borderBottomColor: c.border, cursor: collapsible ? 'pointer' : undefined }}
+    <section className="card-section overflow-hidden">
+      <Head
+        className={cn('card-header w-full text-left flex-wrap', collapsible && 'hover:bg-gray-50')}
         onClick={collapsible ? () => setCollapsed(v => !v) : undefined}
+        {...(collapsible ? { 'aria-expanded': !collapsed } : {})}
       >
-        <div
-          className="w-9 h-9 rounded-lg flex items-center justify-center text-white flex-shrink-0"
-          style={{ backgroundColor: c.bg }}
-        >
-          {icon}
-        </div>
-        <div className="flex-1">
-          <div className="flex items-center gap-2">
-            <h2 className="font-bold" style={{ color: '#3a1e1a' }}>{title}</h2>
-            {count !== null && count > 0 && (
-              <span
-                className="w-6 h-6 text-white text-xs font-bold rounded-full flex items-center justify-center"
-                style={{ backgroundColor: c.bg }}
-              >
-                {count}
-              </span>
-            )}
-          </div>
-          {subtitle && <p className="text-xs mt-0.5" style={{ color: 'var(--accent)', opacity: 0.7 }}>{subtitle}</p>}
-        </div>
+        <span className="text-gray-500 flex-shrink-0 [&>svg]:w-4 [&>svg]:h-4">{icon}</span>
+        <h2 className="card-title">{title}</h2>
+        {count !== null && count > 0 && <span className={cn(SECTION_CHIP[color], 'tabular-nums')}>{count}</span>}
+        {subtitle && <span className="text-[13px] text-gray-500 basis-full sm:basis-auto sm:flex-1 min-w-0">{subtitle}</span>}
         {collapsible && (
-          <ChevronDown
-            size={18}
-            className="flex-shrink-0 transition-transform"
-            style={{ color: 'var(--accent)', transform: collapsed ? 'rotate(-90deg)' : 'rotate(0deg)' }}
-          />
+          <ChevronDown size={16} className="ml-auto flex-shrink-0 transition-transform text-gray-500" style={{ transform: collapsed ? 'rotate(-90deg)' : undefined }} />
         )}
-      </div>
+      </Head>
       {!collapsed && <div className="overflow-x-auto">{children}</div>}
-    </div>
+    </section>
   )
 }
 
@@ -785,9 +746,9 @@ function EmptyState({ text }: { text: string }) {
 }
 
 const PRIORITE_CONFIG = {
-  haute:   { label: '🔴 Haute',   bg: '#fef2f2', border: '#fecaca', dot: '#A8281E' },
-  normale: { label: '🟡 Normale', bg: '#fffbeb', border: '#fde68a', dot: '#A86F10' },
-  basse:   { label: '🔵 Basse',   bg: '#eff6fb', border: '#bfdbfe', dot: '#3b82f6' },
+  haute:   { label: 'Haute',   bg: '#FFFFFF', border: '#F4CCC7', dot: '#A8281E', chip: '#FBE9E7' },
+  normale: { label: 'Normale', bg: '#FFFFFF', border: '#E7E2DA', dot: '#8A5A00', chip: '#FBF1DC' },
+  basse:   { label: 'Basse',   bg: '#FFFFFF', border: '#E7E2DA', dot: '#2D5B78', chip: '#E6EFF5' },
 }
 
 function BlocNotes() {
@@ -838,26 +799,22 @@ function BlocNotes() {
 
   return (
     <div className="card-section overflow-hidden">
-      <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-3" style={{ backgroundColor: 'var(--accent-soft)' }}>
-        <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white flex-shrink-0" style={{ backgroundColor: 'var(--accent)' }}>
-          <CheckSquare size={18} />
-        </div>
-        <div>
-          <h2 className="font-bold" style={{ color: '#3a1e1a' }}>Notes & rappels</h2>
-          <p className="text-xs" style={{ color: 'var(--accent)', opacity: 0.7 }}>Mémos, choses importantes, rappels personnels</p>
-        </div>
+      <div className="card-header flex-wrap">
+        <CheckSquare size={16} className="text-gray-500" />
+        <h2 className="card-title">Notes &amp; rappels</h2>
+        <span className="text-[13px] text-gray-500">Mémos, choses importantes, rappels personnels</span>
       </div>
-      <div className="p-4 space-y-3">
+      <div className="p-5 space-y-3">
         {/* Saisie */}
         <div className="flex gap-2">
           <select
             value={priorite}
             onChange={e => setPriorite(e.target.value as any)}
-            className="input w-36 text-xs py-2"
+            className="input w-40"
           >
-            <option value="haute">🔴 Haute</option>
-            <option value="normale">🟡 Normale</option>
-            <option value="basse">🔵 Basse</option>
+            <option value="haute">Priorité haute</option>
+            <option value="normale">Priorité normale</option>
+            <option value="basse">Priorité basse</option>
           </select>
           <input
             type="text"
@@ -868,8 +825,7 @@ function BlocNotes() {
             className="input flex-1 text-sm"
           />
           <button onClick={ajouter} disabled={!nouveau.trim() || saving}
-            className="px-3 py-2 rounded-lg text-white text-sm font-medium disabled:opacity-40 flex items-center gap-1"
-            style={{ backgroundColor: 'var(--accent)' }}>
+            className="btn-primary">
             <Plus size={15} /> Ajouter
           </button>
         </div>
@@ -889,7 +845,7 @@ function BlocNotes() {
                 <div className="flex-1 min-w-0">
                   <span className="text-sm text-gray-800 leading-snug">{note.contenu}</span>
                 </div>
-                <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0 self-center" style={{ color: p.dot, backgroundColor: p.border }}>
+                <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0 self-center" style={{ color: p.dot, backgroundColor: p.chip }}>
                   {note.priorite}
                 </span>
                 <button onClick={() => supprimer(note.id)} className="opacity-0 group-hover:opacity-100 transition-opacity text-gray-300 hover:text-red-500 flex-shrink-0 self-center">

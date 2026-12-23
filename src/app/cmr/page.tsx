@@ -1,4 +1,5 @@
 'use client'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import { usePathname } from 'next/navigation'
 import { FileWarning, Loader2, Trash2 } from 'lucide-react'
@@ -88,11 +89,7 @@ export default function CmrPage() {
 
   const hasFiltres = filtTransporteur || filtFournisseur || filtProduit || filtAgriculteur
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-64">
-      <Loader2 className="animate-spin text-green-600" size={32} />
-    </div>
-  )
+  if (loading) return <PageSkeleton title="CMR en attente" />
 
   return (
     <div className="space-y-6 pb-10">
@@ -202,11 +199,11 @@ export default function CmrPage() {
                     title="Cliquer pour saisir le CMR">
                     <td className="table-cell">
                       {l.contrat_achat
-                        ? <a href={`/contrats/${l.contrat_achat.id}`} className="text-green-700 hover:underline text-sm font-medium" onClick={e => e.stopPropagation()}>
+                        ? <a href={`/contrats/${l.contrat_achat.id}`} className="text-accent hover:underline text-sm font-semibold" onClick={e => e.stopPropagation()}>
                             {l.contrat_achat.numero_contrat ?? '—'}
                           </a>
                         : l.contrat_vente
-                          ? <a href={`/ventes/${l.contrat_vente.id}`} className="text-green-700 hover:underline text-sm font-medium" onClick={e => e.stopPropagation()}>
+                          ? <a href={`/ventes/${l.contrat_vente.id}`} className="text-accent hover:underline text-sm font-semibold" onClick={e => e.stopPropagation()}>
                               {l.contrat_vente.numero_contrat ?? '—'}
                             </a>
                           : '—'}

@@ -206,7 +206,7 @@ export default function RecherchePage() {
             <ResultGroup title="Factures fournisseur" icon={<FileText size={16} />} count={results.facturesFournisseur.length}>
               {results.facturesFournisseur.map((f: any) => (
                 <ResultItem key={f.id} href={`/contrats/${f.contrat_achat?.id}`}>
-                  <span className="font-mono font-semibold text-red-800">{f.numero_facture}</span>
+                  <span className="tabular-nums font-semibold text-red-800">{f.numero_facture}</span>
                   {f.numero_piece_logiciel && <span className="text-gray-500 text-xs ml-2">· Pièce : {f.numero_piece_logiciel}</span>}
                   <div className="text-xs text-gray-500 mt-0.5">
                     {f.contrat_achat?.fournisseur?.nom} · {f.contrat_achat?.produit?.nom}
@@ -224,7 +224,7 @@ export default function RecherchePage() {
                 const ca = cv?.contrat_achat
                 return (
                   <ResultItem key={f.id} href={ca?.id ? `/contrats/${ca.id}` : '#'}>
-                    <span className="font-mono font-semibold text-blue-800">{f.numero_facture_logiciel}</span>
+                    <span className="tabular-nums font-semibold text-blue-800">{f.numero_facture_logiciel}</span>
                     <div className="text-xs text-gray-500 mt-0.5">
                       {cv?.agriculteur?.nom} · {ca?.produit?.nom}
                       {f.montant_ht != null && <span className="ml-2">HT : {f.montant_ht} €</span>}
