@@ -37,7 +37,7 @@ export default function AvancementLivraison({ livraison: l, isAdmin, onToggle, o
   return (
     <div className="flex flex-col gap-1.5 min-w-[140px]">
       {dateFerme ? (
-        <span className="text-xs font-semibold text-green-700">📅 {dateFerme}</span>
+        <span className="text-xs font-semibold text-green-700">{dateFerme}</span>
       ) : editable ? (
         <div className="space-y-1">
           <input

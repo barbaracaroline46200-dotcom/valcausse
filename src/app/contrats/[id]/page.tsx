@@ -2,7 +2,8 @@
 import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, Fragment } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Loader2, ArrowLeft, AlertTriangle, Plus, FileDown, Edit, CheckCircle, Pencil, Trash2, Link2Off, PackageOpen } from 'lucide-react'
+import { ArrowLeft, AlertTriangle, Plus, FileDown, Edit, CheckCircle, Pencil, Trash2, Link2Off, PackageOpen, MoreHorizontal, RotateCcw } from 'lucide-react'
+import { couleurCereale } from '@/lib/theme'
 import { BadgeFamille, BadgeStatut, BadgeAnnee } from '@/components/ui/Badge'
 import ProgressBar from '@/components/ui/ProgressBar'
 import { formatDate, formatTonnes, formatEurosParTonne, formatEuros } from '@/lib/annee-agricole'
@@ -44,6 +45,7 @@ export default function ContratDetailPage() {
   const [modifierSilo, setModifierSilo] = useState<any>(null)
   const [showAffecterVenteMasse, setShowAffecterVenteMasse] = useState(false)
   const [modifierFactureFourn, setModifierFactureFourn] = useState<any>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   async function chargerContrat() {
     const data = await fetch(`/api/contrats/${id}?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json())
@@ -143,60 +145,102 @@ export default function ContratDetailPage() {
     .filter((l: any) => l.type === 'realisee')
     .sort((a: any, b: any) => (a.date_reelle ?? '').localeCompare(b.date_reelle ?? ''))
 
+  const cereale = couleurCereale(contrat.produit?.nom)
+  const pctLivre = qteTotale > 0 ? Math.min(100, Math.round((livre / qteTotale) * 100)) : 0
+  const nonReserve = Math.max(0, qteTotale - totalVentes)
+  const depasseFin = contrat.statut === 'en_cours' && contrat.date_fin && new Date(contrat.date_fin) < new Date() && rel > 0
+
   return (
-    <div className="space-y-6 pb-10 max-w-7xl">
-      {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <button onClick={() => router.back()} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 mb-2">
-            <ArrowLeft size={16} /> Retour
-          </button>
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl font-bold text-gray-900">{contrat.numero_contrat}</h1>
-            <BadgeFamille famille={contrat.famille} />
-            <BadgeStatut statut={contrat.statut} />
-            <BadgeAnnee dateStr={contrat.date_debut} />
+    <div className="space-y-5 pb-10 max-w-7xl">
+      {/* En-tête */}
+      <div>
+        <button onClick={() => router.back()} className="inline-flex items-center gap-1.5 text-[13px] text-gray-500 hover:text-gray-900 mb-3">
+          <ArrowLeft size={15} /> Contrats d&apos;achat
+        </button>
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="page-title tabular-nums">{contrat.numero_contrat}</h1>
+              <BadgeFamille famille={contrat.famille} />
+              <BadgeStatut statut={contrat.statut} />
+              <BadgeAnnee dateStr={contrat.date_debut} />
+            </div>
+            <p className="page-subtitle flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cereale.dot }} />
+              <span className="text-gray-900 font-medium">{contrat.produit?.nom}</span>
+              <span>· {contrat.fournisseur?.nom}</span>
+              {contrat.reference_fournisseur && <span>· réf. {contrat.reference_fournisseur}</span>}
+            </p>
           </div>
-          <p className="text-gray-500 text-sm mt-1">{contrat.produit?.nom} · {contrat.fournisseur?.nom}</p>
-        </div>
-        {isAdmin && (
-          <div className="flex flex-wrap gap-2">
-            <button onClick={() => setShowModifierContrat(true)} className="btn-secondary">
-              <Edit size={15} /> Modifier
-            </button>
-            {contrat.statut === 'en_cours' && !contrat.gere_par_silo && (
-              <button
-                onClick={() => setShowSoldeOuverture(true)}
-                className="btn-secondary text-sm"
-                title="Migration depuis Google Sheet — saisir le tonnage déjà livré avant l'utilisation de ce logiciel"
-              >
-                <PackageOpen size={15} /> Solde d'ouverture
+          <div className="flex items-center gap-2">
+            {isAdmin && (
+              <button onClick={() => setShowModifierContrat(true)} className="btn-secondary">
+                <Edit size={15} /> Modifier
               </button>
             )}
-            <button onClick={toggleStatut} className={contrat.statut === 'en_cours' ? 'btn-primary' : 'btn-secondary'}>
-              <CheckCircle size={16} />
-              {contrat.statut === 'en_cours' ? 'Clôturer' : 'Rouvrir'}
-            </button>
             <a href={`/api/pdf/recap-contrat?contrat_id=${id}`} target="_blank" rel="noopener noreferrer" className="btn-secondary">
               <FileDown size={15} /> Récap PDF
             </a>
-            <button onClick={supprimerContrat} className="btn-danger">
-              <Trash2 size={15} /> Supprimer
-            </button>
+            {isAdmin && (
+              <button onClick={toggleStatut} className={contrat.statut === 'en_cours' ? 'btn-primary' : 'btn-secondary'}>
+                {contrat.statut === 'en_cours' ? <><CheckCircle size={16} /> Clôturer</> : <><RotateCcw size={15} /> Rouvrir</>}
+              </button>
+            )}
+            {isAdmin && (
+              <div className="relative">
+                <button
+                  onClick={() => setMenuOpen(o => !o)}
+                  onBlur={() => setTimeout(() => setMenuOpen(false), 150)}
+                  aria-label="Plus d'actions"
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  className="btn-secondary w-9 px-0"
+                >
+                  <MoreHorizontal size={17} />
+                </button>
+                {menuOpen && (
+                  <div role="menu" className="absolute right-0 top-11 z-40 w-64 rounded-xl border border-gray-200 bg-white shadow-xl p-1.5">
+                    {contrat.statut === 'en_cours' && !contrat.gere_par_silo && (
+                      <button
+                        role="menuitem"
+                        onMouseDown={e => e.preventDefault()}
+                        onClick={() => { setMenuOpen(false); setShowSoldeOuverture(true) }}
+                        className="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-lg hover:bg-gray-50 text-left"
+                      >
+                        <PackageOpen size={16} className="text-gray-500 mt-0.5" />
+                        <span>
+                          <span className="block text-sm text-gray-900">Solde d&apos;ouverture</span>
+                          <span className="block text-xs text-gray-500">Tonnage déjà livré avant le logiciel</span>
+                        </span>
+                      </button>
+                    )}
+                    <div className="h-px bg-gray-100 my-1" />
+                    <button
+                      role="menuitem"
+                      onMouseDown={e => e.preventDefault()}
+                      onClick={() => { setMenuOpen(false); supprimerContrat() }}
+                      className="w-full flex items-center gap-2.5 px-2.5 h-9 rounded-lg hover:bg-red-50 text-left text-sm text-red-600 font-medium"
+                    >
+                      <Trash2 size={16} /> Supprimer le contrat
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
 
       {/* Contrat clôturé → proposer le récap à archiver */}
       {isAdmin && contrat.statut === 'clos' && (
         <div className="flex items-center justify-between gap-3 bg-green-50 border border-green-200 rounded-xl px-5 py-3">
           <div className="flex items-center gap-3">
-            <CheckCircle size={20} className="text-green-600 flex-shrink-0" />
+            <CheckCircle size={18} className="text-green-600 flex-shrink-0" />
             <span className="text-green-800 text-sm">
-              <span className="font-bold">Contrat clôturé.</span> Téléchargez le récapitulatif à imprimer et archiver.
+              <span className="font-semibold">Contrat clôturé.</span> Téléchargez le récapitulatif à imprimer et archiver.
             </span>
           </div>
-          <a href={`/api/pdf/recap-contrat?contrat_id=${id}`} target="_blank" rel="noopener noreferrer" className="btn-primary text-sm shrink-0">
+          <a href={`/api/pdf/recap-contrat?contrat_id=${id}`} target="_blank" rel="noopener noreferrer" className="btn-primary shrink-0">
             <FileDown size={15} /> Télécharger le récap PDF
           </a>
         </div>
@@ -204,112 +248,101 @@ export default function ContratDetailPage() {
 
       {/* Alerte prix d'achat non défini */}
       {!contrat.prix_achat && (
-        <div className="flex items-center gap-3 bg-red-50 border border-red-200 rounded-xl px-5 py-3">
-          <AlertTriangle size={20} className="text-red-600 flex-shrink-0" />
-          <div>
-            <span className="font-bold text-red-700">Prix d'achat non défini.</span>
-            <span className="text-red-600 ml-1">
-              Pensez à le renseigner{contrat.date_debut ? ` avant le début du contrat (${formatDate(contrat.date_debut)})` : ''}{isAdmin ? ' via "Modifier".' : '.'}
-            </span>
+        <div className="flex items-center gap-3 bg-red-50 border border-red-200 rounded-xl px-5 py-3 text-sm">
+          <AlertTriangle size={18} className="text-red-600 flex-shrink-0" />
+          <div className="text-red-700">
+            <span className="font-semibold">Prix d&apos;achat non défini.</span>{' '}
+            Pensez à le renseigner{contrat.date_debut ? ` avant le début du contrat (${formatDate(contrat.date_debut)})` : ''}{isAdmin ? ' via « Modifier ».' : '.'}
           </div>
         </div>
       )}
 
       {/* Alerte dépassement vente */}
       {depassementVente && (
-        <div className="flex items-center gap-3 bg-red-50 border border-red-200 rounded-xl px-5 py-3">
-          <AlertTriangle size={20} className="text-red-600 flex-shrink-0" />
-          <div>
-            <span className="font-bold text-red-700">Alerte dépassement :</span>
-            <span className="text-red-600 ml-1">
-              Les contrats de vente ({formatTonnes(totalVentes)}) dépassent la quantité achetée ({formatTonnes(qteTotale)}).
-            </span>
+        <div className="flex items-center gap-3 bg-red-50 border border-red-200 rounded-xl px-5 py-3 text-sm">
+          <AlertTriangle size={18} className="text-red-600 flex-shrink-0" />
+          <div className="text-red-700">
+            <span className="font-semibold">Dépassement :</span>{' '}
+            les contrats de vente ({formatTonnes(totalVentes)}) dépassent la quantité achetée ({formatTonnes(qteTotale)}).
           </div>
         </div>
       )}
 
-      {/* Informations + barre progression */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Infos contrat */}
-        <div className="lg:col-span-2 card space-y-4">
-          <h2 className="font-bold text-gray-800 text-base">Informations du contrat</h2>
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm">
-            {[
-              ['Produit', contrat.produit?.nom],
-              ['Famille', contrat.famille === 'negoce' ? 'Négoce' : 'Appro'],
-              ['Fournisseur', contrat.fournisseur?.nom],
-              ['Référence fournisseur', contrat.reference_fournisseur],
-              ['Transporteur', contrat.transporteur?.nom],
-              ['Prix achat', formatEurosParTonne(contrat.prix_achat)],
-              ['Prix transport prévu', formatEurosParTonne(contrat.prix_transport_prevu)],
-              ['Point de chargement', contrat.point_chargement],
-              ['Ville chargement', contrat.ville_chargement],
-              ['Date de conclusion', formatDate(contrat.date_conclusion)],
-              ['Date début', formatDate(contrat.date_debut)],
-              ['Date fin', formatDate(contrat.date_fin)],
-              ...(contrat.courtier ? [['Courtier', `${contrat.courtier.nom}${contrat.courtier.numero_courtier ? ` (n° ${contrat.courtier.numero_courtier})` : ''}`]] : []),
-              ...(contrat.famille === 'appro' && contrat.numero_mise_a_disposition ? [['N° mise à disposition', contrat.numero_mise_a_disposition]] : []),
-              ...(contrat.famille === 'negoce' && contrat.base_prix ? [['Base prix', contrat.base_prix.replace('juillet_', 'Base Juillet ')]] : []),
-            ].filter(([, v]) => v).map(([label, value]) => (
-              <div key={label as string}>
-                <dt className="text-gray-500 font-medium">{label}</dt>
-                <dd className="text-gray-900 mt-0.5">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          {contrat.famille === 'negoce' && (
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border ${contrat.mbm_autorise ? 'bg-green-50 border-green-200 text-green-700' : 'bg-gray-100 border-gray-200 text-gray-500'}`}>
-                <span className={`w-2 h-2 rounded-full ${contrat.mbm_autorise ? 'bg-green-500' : 'bg-gray-400'}`} />
-                MBM {contrat.mbm_autorise ? 'autorisées' : 'non autorisées'}
-              </span>
+      {/* Avancement — bandeau */}
+      <section className="card-section">
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-gray-100">
+          {[
+            { label: 'Contrat total', value: formatTonnes(qteTotale), cls: 'text-gray-900', sub: contrat.prix_achat ? formatEurosParTonne(contrat.prix_achat) : 'prix à définir' },
+            { label: 'Livré', value: formatTonnes(livre), cls: 'text-gray-900', sub: `${pctLivre} % du contrat` },
+            { label: 'Reliquat à livrer', value: formatTonnes(rel), cls: depasseFin ? 'text-red-600' : rel > 0 ? 'text-gray-900' : 'text-green-600', sub: contrat.date_fin ? `${depasseFin ? 'échéance dépassée · ' : 'fin '}${formatDate(contrat.date_fin)}` : 'sans date de fin' },
+            { label: totalVentes > qteTotale ? 'Dépassement ventes' : 'Non réservé', value: formatTonnes(totalVentes > qteTotale ? totalVentes - qteTotale : nonReserve), cls: totalVentes > qteTotale ? 'text-red-600' : nonReserve > 0 ? 'text-blue-600' : 'text-green-600', sub: `vendu : ${formatTonnes(totalVentes)}` },
+          ].map(k => (
+            <div key={k.label} className="px-5 py-4">
+              <div className="text-[13px] text-gray-500">{k.label}</div>
+              <div className={`text-2xl font-bold tracking-tight tabular-nums mt-0.5 ${k.cls}`}>{k.value}</div>
+              <div className="text-xs text-gray-500 mt-0.5">{k.sub}</div>
             </div>
-          )}
-          {contrat.notes && (
-            <div className="bg-gray-50 rounded-lg p-3 text-sm text-gray-600 border border-gray-100">
-              {contrat.notes}
-            </div>
-          )}
+          ))}
         </div>
+        <div className="px-5 pb-4">
+          <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+            <div className="h-full rounded-full transition-all" style={{ width: `${pctLivre}%`, backgroundColor: pctLivre >= 100 ? '#2F6B3E' : cereale.dot }} />
+          </div>
+        </div>
+      </section>
 
-        {/* Barre de progression */}
-        <div className="card space-y-4">
-          <h2 className="font-bold text-gray-800 text-base">Avancement</h2>
-          <div className="text-center">
-            <div className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Contrat total</div>
-            <div className="text-3xl font-extrabold text-gray-900">{formatTonnes(qteTotale)}</div>
-            <div className="mt-2 text-sm text-gray-500">dont <span className="font-semibold text-gray-700">{formatTonnes(livre)}</span> livrées</div>
-          </div>
-          <ProgressBar value={livre} total={qteTotale} />
-          <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 text-center">
-            <div className="text-2xl font-bold text-orange-600">{formatTonnes(rel)}</div>
-            <div className="text-xs text-orange-700 font-medium">Reliquat à livrer</div>
-          </div>
-          <div className={`border rounded-lg p-3 text-center ${totalVentes > qteTotale ? 'bg-red-50 border-red-200' : 'bg-blue-50 border-blue-200'}`}>
-            <div className={`text-2xl font-bold ${totalVentes > qteTotale ? 'text-red-600' : 'text-blue-700'}`}>
-              {formatTonnes(Math.max(0, qteTotale - totalVentes))}
-            </div>
-            <div className={`text-xs font-medium ${totalVentes > qteTotale ? 'text-red-600' : 'text-blue-700'}`}>
-              {totalVentes > qteTotale ? '⚠ Dépassement ventes' : 'Non réservé par un contrat de vente'}
-            </div>
-            <div className="text-xs text-gray-400 mt-0.5">Vendu : {formatTonnes(totalVentes)}</div>
-          </div>
+      {/* Informations du contrat */}
+      <section className="card-section">
+        <div className="card-header">
+          <h2 className="card-title">Informations du contrat</h2>
+          {contrat.famille === 'negoce' && (
+            <span className={contrat.mbm_autorise ? 'chip-ok' : 'chip-neutral'}>
+              MBM {contrat.mbm_autorise ? 'autorisées' : 'non autorisées'}
+            </span>
+          )}
         </div>
-      </div>
+        <dl className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-4 px-5 py-4 text-sm">
+          {[
+            ['Fournisseur', contrat.fournisseur?.nom],
+            ['Référence fournisseur', contrat.reference_fournisseur],
+            ['Transporteur', contrat.transporteur?.nom],
+            ['Prix achat', formatEurosParTonne(contrat.prix_achat)],
+            ['Prix transport prévu', formatEurosParTonne(contrat.prix_transport_prevu)],
+            ['Point de chargement', contrat.point_chargement],
+            ['Ville chargement', contrat.ville_chargement],
+            ['Date de conclusion', formatDate(contrat.date_conclusion)],
+            ['Date début', formatDate(contrat.date_debut)],
+            ['Date fin', formatDate(contrat.date_fin)],
+            ...(contrat.courtier ? [['Courtier', `${contrat.courtier.nom}${contrat.courtier.numero_courtier ? ` (n° ${contrat.courtier.numero_courtier})` : ''}`]] : []),
+            ...(contrat.famille === 'appro' && contrat.numero_mise_a_disposition ? [['N° mise à disposition', contrat.numero_mise_a_disposition]] : []),
+            ...(contrat.famille === 'negoce' && contrat.base_prix ? [['Base prix', contrat.base_prix.replace('juillet_', 'Base Juillet ')]] : []),
+          ].filter(([, v]) => v).map(([label, value]) => (
+            <div key={label as string}>
+              <dt className="text-[13px] text-gray-500">{label}</dt>
+              <dd className="text-gray-900 font-medium mt-0.5">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {contrat.notes && (
+          <div className="mx-5 mb-4 bg-gray-50 rounded-lg p-3 text-sm text-gray-700 border border-gray-100 whitespace-pre-line">
+            {contrat.notes}
+          </div>
+        )}
+      </section>
 
       {/* Contrats de vente liés */}
       <div className="card-section">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="font-bold text-gray-800">Contrats de vente liés</h2>
+        <div className="card-header justify-between flex-wrap">
+          <h2 className="card-title">Contrats de vente liés</h2>
           {isAdmin && (
             <div className="flex gap-2">
-              <button onClick={() => setShowLierVente(true)} className="btn-secondary text-xs">
+              <button onClick={() => setShowLierVente(true)} className="btn-secondary btn-sm">
                 <Plus size={14} /> Lier existant
               </button>
-              <button onClick={() => setShowAffecterSilo(true)} className="btn-secondary text-xs text-amber-700 border-amber-200 hover:bg-amber-50">
+              <button onClick={() => setShowAffecterSilo(true)} className="btn-secondary btn-sm">
                 <Plus size={14} /> Silo
               </button>
-              <button onClick={() => setShowNouvelleVente(true)} className="btn-primary text-xs">
+              <button onClick={() => setShowNouvelleVente(true)} className="btn-primary btn-sm">
                 <Plus size={14} /> Nouveau
               </button>
             </div>
@@ -318,7 +351,7 @@ export default function ContratDetailPage() {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="border-b border-gray-100 bg-gray-50/50">
+              <tr>
                 {['N° Contrat', 'Agriculteur', 'Produit', 'Quantité', 'Prix vente', 'Début', 'Fin', 'Statut', 'Facture client', ''].map(h => (
                   <th key={h} className="table-header">{h}</th>
                 ))}
@@ -350,14 +383,14 @@ export default function ContratDetailPage() {
                       {isAdmin && (
                         <td className="table-cell">
                           <div className="flex gap-1">
-                            <button onClick={() => setModifierSilo(cv)} className="btn-secondary text-xs py-1 px-2" title="Modifier">
+                            <button onClick={() => setModifierSilo(cv)} className="btn-secondary btn-sm" title="Modifier">
                               <Pencil size={12} />
                             </button>
                             <button onClick={async () => {
                               if (!confirm(`Supprimer l'affectation silo "${cv.silo_nom}" (${cv.quantite} t) ?`)) return
                               await fetch(`/api/ventes/${cv.id}`, { method: 'DELETE' })
                               window.location.reload()
-                            }} className="btn-danger text-xs py-1 px-2" title="Supprimer">
+                            }} className="btn-danger btn-sm" title="Supprimer">
                               <Trash2 size={12} />
                             </button>
                           </div>
@@ -411,14 +444,14 @@ export default function ContratDetailPage() {
                             const dispo = new Date(new Date(derniere).getTime() + 30 * 24 * 60 * 60 * 1000)
                             return <span className="text-gray-400">Disponible le {dispo.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</span>
                           }
-                          return <span className="text-orange-500 font-medium">⚠️ À récupérer dans Atys</span>
+                          return <span className="text-amber-700 font-medium">À récupérer dans Atys</span>
                         })()
                     }
                   </td>
                   {isAdmin && (
                     <td className="table-cell">
                       <div className="flex gap-1">
-                        <button onClick={() => setModifierVente(cv)} className="btn-secondary text-xs py-1 px-2" title="Modifier">
+                        <button onClick={() => setModifierVente(cv)} className="btn-secondary btn-sm" title="Modifier">
                           <Pencil size={12} />
                         </button>
                         <button
@@ -427,7 +460,7 @@ export default function ContratDetailPage() {
                             await fetch(`/api/ventes/${cv.id}/liens?contrat_achat_id=${id}`, { method: 'DELETE' })
                             window.location.reload()
                           }}
-                          className="btn-secondary text-xs py-1 px-2 text-orange-600 hover:bg-orange-50"
+                          className="btn-secondary btn-sm text-orange-600 hover:bg-orange-50"
                           title="Délier ce contrat de vente"
                         >
                           <Link2Off size={12} />
@@ -436,7 +469,7 @@ export default function ContratDetailPage() {
                           if (!confirm(`Supprimer le contrat de vente ${cv.numero_contrat} ?`)) return
                           await fetch(`/api/ventes/${cv.id}`, { method: 'DELETE' })
                           window.location.reload()
-                        }} className="btn-danger text-xs py-1 px-2" title="Supprimer">
+                        }} className="btn-danger btn-sm" title="Supprimer">
                           <Trash2 size={12} />
                         </button>
                       </div>
@@ -460,16 +493,16 @@ export default function ContratDetailPage() {
 
       {/* Planning des livraisons */}
       <div className="card-section">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="font-bold text-gray-800">Planning des livraisons</h2>
+        <div className="card-header justify-between flex-wrap">
+          <h2 className="card-title">Planning des livraisons</h2>
           {isAdmin && (
             <div className="flex gap-2">
               {livraisonsPlanifiees.some((l: any) => !l.contrat_vente_id) && (
-                <button onClick={() => setShowAffecterVenteMasse(true)} className="btn-secondary text-xs">
+                <button onClick={() => setShowAffecterVenteMasse(true)} className="btn-secondary btn-sm">
                   <Link2Off size={14} /> Affecter toutes à un agriculteur
                 </button>
               )}
-              <button onClick={() => setShowAjoutLiv(true)} className="btn-primary text-xs">
+              <button onClick={() => setShowAjoutLiv(true)} className="btn-primary btn-sm">
                 <Plus size={14} /> Ajouter livraison planifiée
               </button>
             </div>
@@ -485,7 +518,7 @@ export default function ContratDetailPage() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-gray-100 bg-gray-50/50">
+                  <tr>
                     {['Mois prévu', 'Client / Destination', 'Tonnes prévues', 'Ville enlèv.', 'Ville dest.', 'Transporteur', 'Pièce fourn.', 'Pièce client', 'Avancement', 'Actions'].map(h => (
                       <th key={h} className="table-header">{h}</th>
                     ))}
@@ -523,21 +556,21 @@ export default function ContratDetailPage() {
                       <td className="table-cell">
                         <div className="flex gap-1 flex-wrap">
                           {isAdmin && (
-                            <button onClick={() => setRealiserLiv(l)} className="btn-primary text-xs py-1 px-2">
+                            <button onClick={() => setRealiserLiv(l)} className="btn-primary btn-sm">
                               Réaliser
                             </button>
                           )}
                           {isAdmin && (
-                            <button onClick={() => setModifierLiv(l)} className="btn-secondary text-xs py-1 px-2">
+                            <button onClick={() => setModifierLiv(l)} className="btn-secondary btn-sm">
                               <Pencil size={11} />
                             </button>
                           )}
                           {isAdmin && (
-                            <button onClick={() => supprimerLivraison(l.id)} className="btn-danger text-xs py-1 px-2">
+                            <button onClick={() => supprimerLivraison(l.id)} className="btn-danger btn-sm">
                               <Trash2 size={11} />
                             </button>
                           )}
-                          <a href={`/api/pdf/transporteur?livraison_id=${l.id}`} target="_blank" className="btn-secondary text-xs py-1 px-2">
+                          <a href={`/api/pdf/transporteur?livraison_id=${l.id}`} target="_blank" className="btn-secondary btn-sm">
                             <FileDown size={12} /> PDF
                           </a>
                         </div>
@@ -646,10 +679,10 @@ export default function ContratDetailPage() {
                         <td className="table-cell">
                           {isAdmin && (
                             <div className="flex gap-1">
-                              <button onClick={() => setModifierLivRealisee(l)} className="btn-secondary text-xs py-1 px-2">
+                              <button onClick={() => setModifierLivRealisee(l)} className="btn-secondary btn-sm">
                                 <Pencil size={11} />
                               </button>
-                              <button onClick={() => supprimerLivraison(l.id)} className="btn-danger text-xs py-1 px-2">
+                              <button onClick={() => supprimerLivraison(l.id)} className="btn-danger btn-sm">
                                 <Trash2 size={11} />
                               </button>
                             </div>
@@ -682,7 +715,7 @@ export default function ContratDetailPage() {
         if (!hasData) return null
         return (
           <div className="card">
-            <h2 className="font-bold text-gray-800 text-base mb-4">Bilan financier réel</h2>
+            <h2 className="card-title mb-4">Bilan financier réel</h2>
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
               <div className="bg-green-50 border border-green-100 rounded-xl p-3 text-center">
                 <p className="text-xs text-green-600 font-medium mb-1">CA client</p>
@@ -713,7 +746,7 @@ export default function ContratDetailPage() {
               </div>
             </div>
             {caClient === 0 && (coutFournisseur > 0 || coutTransport > 0) && (
-              <p className="text-xs text-amber-600 mt-3">⚠️ Aucune facture client saisie — la marge ne peut pas être calculée.</p>
+              <p className="text-xs text-amber-600 mt-3">Aucune facture client saisie — la marge ne peut pas être calculée.</p>
             )}
           </div>
         )
@@ -722,12 +755,12 @@ export default function ContratDetailPage() {
       {/* Factures fournisseur */}
       <div className="card-section">
         <div className="px-5 py-4 border-b border-gray-100">
-          <h2 className="font-bold text-gray-800">Factures fournisseur</h2>
+          <h2 className="card-title">Factures fournisseur</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="border-b border-gray-100 bg-gray-50/50">
+              <tr>
                 {['N° Facture', 'N° Pièce Atys', 'Montant HT', 'Montant TTC', 'Mode paiement', 'Date paiement', ''].map(h => (
                   <th key={h} className="table-header">{h}</th>
                 ))}
@@ -737,7 +770,7 @@ export default function ContratDetailPage() {
               {(contrat.factures_fournisseur ?? []).length === 0 && (
                 <tr><td colSpan={6} className="px-4 py-6 text-center text-gray-400 text-sm">
                   {livraisonsRealisees.length > 0
-                    ? <span className="text-orange-500 font-medium">⚠️ Des livraisons réalisées n'ont pas encore de facture</span>
+                    ? <span className="text-amber-700 font-medium">Des livraisons réalisées n'ont pas encore de facture</span>
                     : 'Aucune facture'}
                 </td></tr>
               )}
