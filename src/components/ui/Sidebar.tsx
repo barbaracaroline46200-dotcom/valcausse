@@ -8,13 +8,13 @@ import {
 import { useAdmin } from './AdminProvider'
 import { cn } from '@/lib/utils'
 import { useEffect, useState } from 'react'
-
-const BRUN = '#7B2820'
-const BRUN_LIGHT = '#fdf5f3'
+import { useTheme } from './ThemeProvider'
+import { MotifSaison } from './MotifSaison'
 
 export default function Sidebar() {
   const pathname = usePathname()
   const { isAdmin, role, logout } = useAdmin()
+  const { saison } = useTheme()
   const [counts, setCounts] = useState({ livraisons: 0, cmr: 0, facturation: 0, rf: 0, prixADefinir: 0 })
 
   useEffect(() => {
@@ -39,27 +39,26 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200 flex flex-col z-40 shadow-sm">
+    <aside className="fixed left-0 top-0 h-full w-64 bg-white border-r border-line flex flex-col z-40">
 
       {/* Logo */}
-      <div className="px-5 pt-5 pb-4 border-b border-gray-100">
-        <Link href="/">
+      <div className="px-5 pt-5 pb-4">
+        <Link href="/" className="flex items-center gap-2">
           <Image
             src="/logo.png"
             alt="Valcausse — Coopérative agricole"
             width={180}
             height={54}
             priority
-            className="w-auto h-12 object-contain"
+            className="w-auto h-10 object-contain"
           />
+          <MotifSaison saison={saison} className="text-accent flex-shrink-0" />
         </Link>
-        <p className="text-xs mt-2 font-medium" style={{ color: '#C8941A' }}>
-          Gestion des contrats céréales
-        </p>
+        <p className="text-xs mt-2 text-gray-500">Gestion des contrats céréales</p>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+      <nav className="flex-1 px-3 pb-4 space-y-0.5 overflow-y-auto">
 
         {/* PILOTAGE (admin uniquement) */}
         {isAdmin && (
@@ -73,7 +72,7 @@ export default function Sidebar() {
 
         {/* CONTRATS */}
         <SectionLabel label="Contrats" />
-        <NavItem href="/contrats"      label="Contrats achat"    icon={<FileText size={18} />}        active={active('/contrats')} badge={counts.prixADefinir > 0 ? counts.prixADefinir : undefined} badgeColor="#dc2626" />
+        <NavItem href="/contrats"      label="Contrats achat"    icon={<FileText size={18} />}        active={active('/contrats')} badge={counts.prixADefinir > 0 ? counts.prixADefinir : undefined} urgent />
         <NavItem href="/ventes"        label="Contrats vente"    icon={<ShoppingCart size={18} />}    active={active('/ventes')} />
         <NavItem href="/archives"      label="Archives"          icon={<Archive size={18} />}         active={active('/archives')} />
 
@@ -81,8 +80,8 @@ export default function Sidebar() {
         <SectionLabel label="Livraisons" />
         {isAdmin && (
           <>
-            <NavItem href="/livraisons"    label="À organiser"       icon={<Truck size={18} />}           active={active('/livraisons')} badge={counts.livraisons > 0 ? counts.livraisons : undefined} badgeColor={BRUN} />
-            <NavItem href="/cmr"           label="CMR en attente"    icon={<FileWarning size={18} />}     active={active('/cmr')}        badge={counts.cmr > 0 ? counts.cmr : undefined}               badgeColor="#dc2626" />
+            <NavItem href="/livraisons"    label="À organiser"       icon={<Truck size={18} />}           active={active('/livraisons')} badge={counts.livraisons > 0 ? counts.livraisons : undefined} />
+            <NavItem href="/cmr"           label="CMR en attente"    icon={<FileWarning size={18} />}     active={active('/cmr')}        badge={counts.cmr > 0 ? counts.cmr : undefined}               urgent />
           </>
         )}
         <NavItem href="/planning"      label="Planning"          icon={<LayoutDashboard size={18} />} active={active('/planning')} />
@@ -97,8 +96,8 @@ export default function Sidebar() {
         <SectionLabel label="Facturation" />
         {isAdmin && (
           <>
-            <NavItem href="/facturation"   label="En attente"        icon={<CreditCard size={18} />}      active={active('/facturation')} badge={counts.facturation > 0 ? counts.facturation : undefined} badgeColor="#448ab5" />
-            <NavItem href="/rf"            label="RF à récupérer"    icon={<FileWarning size={18} />}     active={active('/rf')}          badge={counts.rf > 0 ? counts.rf : undefined}                   badgeColor="#dc2626" />
+            <NavItem href="/facturation"   label="En attente"        icon={<CreditCard size={18} />}      active={active('/facturation')} badge={counts.facturation > 0 ? counts.facturation : undefined} />
+            <NavItem href="/rf"            label="RF à récupérer"    icon={<FileWarning size={18} />}     active={active('/rf')}          badge={counts.rf > 0 ? counts.rf : undefined}                   urgent />
           </>
         )}
         <NavItem href="/controle-facturation" label="Contrôle facturation" icon={<AlertTriangle size={18} />} active={active('/controle-facturation')} />
@@ -113,7 +112,7 @@ export default function Sidebar() {
         {/* ADMINISTRATION (admin uniquement) */}
         {isAdmin && (
           <>
-            <SectionLabel label="Administration" icon={<ShieldCheck size={12} style={{ color: '#C8941A' }} />} />
+            <SectionLabel label="Administration" />
             <NavItem href="/agenda"       label="Agenda"        icon={<CalendarDays size={18} />} active={active('/agenda')} />
             <NavItem href="/referentiels" label="Référentiels"  icon={<BookOpen size={18} />}    active={active('/referentiels')} />
             <NavItem href="/attestations/capital-social" label="Attestation capital" icon={<Receipt size={18} />} active={active('/attestations/capital-social')} />
@@ -122,74 +121,70 @@ export default function Sidebar() {
       </nav>
 
       {/* Statut connexion */}
-      <div className="px-3 py-4 border-t border-gray-100">
-        <div
-          className="flex items-center gap-2 px-3 py-2 rounded-lg mb-1.5"
-          style={{ backgroundColor: role === 'admin' ? '#fdf5f3' : '#f0fdf4' }}
-        >
+      <div className="px-3 py-3 border-t border-gray-100 flex items-center gap-2">
+        <div className="flex items-center gap-2 px-2 py-1.5 flex-1 min-w-0">
           {role === 'admin'
-            ? <ShieldCheck size={15} style={{ color: BRUN }} />
-            : <Eye size={15} className="text-green-600" />
+            ? <ShieldCheck size={15} className="text-accent flex-shrink-0" />
+            : <Eye size={15} className="text-green-600 flex-shrink-0" />
           }
-          <span className="text-xs font-semibold" style={{ color: role === 'admin' ? BRUN : '#15803d' }}>
+          <span className="text-xs font-semibold text-gray-700 truncate">
             {role === 'admin' ? 'Administrateur' : 'Visiteur (lecture seule)'}
           </span>
         </div>
         <button
           onClick={logout}
-          className="flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-500 hover:text-gray-800 hover:bg-gray-50 rounded-lg transition-colors"
+          title="Se déconnecter"
+          aria-label="Se déconnecter"
+          className="flex items-center justify-center w-8 h-8 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
         >
           <LogOut size={15} />
-          Se déconnecter
         </button>
       </div>
     </aside>
   )
 }
 
-function SectionLabel({ label, icon }: { label: string; icon?: React.ReactNode }) {
+function SectionLabel({ label }: { label: string }) {
   return (
-    <div className="pt-4 pb-1 px-3 flex items-center gap-1.5">
-      <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">{label}</p>
-      {icon}
+    <div className="pt-4 pb-1.5 px-3">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{label}</p>
     </div>
   )
 }
 
 function NavItem({
-  href, label, icon, active, badge, badgeColor,
+  href, label, icon, active, badge, urgent,
 }: {
   href: string
   label: string
   icon: React.ReactNode
   active: boolean
   badge?: number
-  badgeColor?: string
+  /** Pastille rouge : demande une action rapide. Sinon gris neutre. */
+  urgent?: boolean
 }) {
-  const BRUN = '#7B2820'
-  const BRUN_LIGHT = '#fdf5f3'
   return (
     <Link
       href={href}
-      style={active ? { backgroundColor: BRUN_LIGHT, color: BRUN } : {}}
+      aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
-        active ? 'font-semibold' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'
+        'flex items-center gap-2.5 h-9 px-3 rounded-lg text-sm transition-colors',
+        active ? 'bg-accent-soft text-accent font-semibold' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'
       )}
     >
-      <span style={active ? { color: BRUN } : { color: '#9ca3af' }} className="flex-shrink-0">
+      <span className={cn('flex-shrink-0 [&>svg]:w-4 [&>svg]:h-4', active ? 'text-accent' : 'text-gray-500')}>
         {icon}
       </span>
-      <span className="flex-1 leading-tight">{label}</span>
-      {badge !== undefined ? (
+      <span className="flex-1 leading-tight truncate">{label}</span>
+      {badge !== undefined && (
         <span
-          className="min-w-[20px] h-5 px-1.5 rounded-full text-white text-xs font-bold flex items-center justify-center flex-shrink-0"
-          style={{ backgroundColor: badgeColor ?? BRUN }}
+          className={cn(
+            'min-w-[22px] h-5 px-1.5 rounded-full text-xs font-semibold flex items-center justify-center flex-shrink-0 tabular-nums',
+            urgent ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-700'
+          )}
         >
           {badge}
         </span>
-      ) : (
-        active && <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: '#C8941A' }} />
       )}
     </Link>
   )

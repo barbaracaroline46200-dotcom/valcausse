@@ -164,8 +164,8 @@ export default function StatsPage() {
     <div className="space-y-6 pb-10">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#7B2820' }}>
-          <BarChart2 size={24} style={{ color: '#C8941A' }} />
+        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
+          <BarChart2 size={24} style={{ color: 'var(--accent-2)' }} />
           Statistiques
         </h1>
         <p className="text-gray-500 text-sm mt-0.5">Résultats financiers par contrat et par période</p>
@@ -232,7 +232,7 @@ export default function StatsPage() {
         <KpiCard
           label="CA client réel"
           value={formatEuros(kpis.ca)}
-          color="#15803d"
+          color="#2F6B3E"
           icon={<Euro size={20} />}
         />
         <KpiCard
@@ -244,14 +244,14 @@ export default function StatsPage() {
         <KpiCard
           label="Coût transport"
           value={formatEuros(kpis.coutTransport)}
-          color="#d97706"
+          color="#A86F10"
           icon={<Truck size={20} />}
         />
         <KpiCard
           label="Marge nette"
           value={formatEuros(kpis.marge)}
           sub={`${margePct.toFixed(1)} % · ${formatEurosParTonne(margeParTonne)}`}
-          color={kpis.marge >= 0 ? '#0284c7' : '#dc2626'}
+          color={kpis.marge >= 0 ? '#0284c7' : '#A8281E'}
           icon={<TrendingUp size={20} />}
         />
         <KpiCard

@@ -27,10 +27,10 @@ export default function AdminLoginModal({ onClose }: { onClose: () => void }) {
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#fdf5f3' }}>
-              <Lock size={16} style={{ color: '#7B2820' }} />
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'var(--accent-soft)' }}>
+              <Lock size={16} style={{ color: 'var(--accent)' }} />
             </div>
-            <h2 className="font-bold" style={{ color: '#7B2820' }}>Connexion admin</h2>
+            <h2 className="font-bold" style={{ color: 'var(--accent)' }}>Connexion admin</h2>
           </div>
           <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg">
             <X size={18} className="text-gray-500" />

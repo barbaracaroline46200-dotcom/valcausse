@@ -214,7 +214,7 @@ export default function SaisirFactureFournisseurGroupeModal({ livraisons, onClos
         )}
 
         {error && <p className="text-red-600 text-sm bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</p>}
-        <div className="flex gap-3 pt-1">
+        <div className="modal-footer flex gap-3 pt-1">
           <button type="button" onClick={onClose} className="btn-secondary flex-1">Annuler</button>
           <button type="submit" disabled={saving} className="btn-primary flex-1 disabled:opacity-50">
             {saving ? 'Enregistrement...' : `✓ Valider la facture`}

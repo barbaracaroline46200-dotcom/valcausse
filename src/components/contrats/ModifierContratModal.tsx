@@ -235,7 +235,7 @@ export default function ModifierContratModal({ contrat, onClose, onSaved }: Prop
 
         {/* Adresses d'enlèvement */}
         <div className="border-t border-gray-100 pt-4">
-          <p className="font-semibold text-sm mb-1" style={{ color: '#7B2820' }}>Adresses d'enlèvement</p>
+          <p className="font-semibold text-sm mb-1" style={{ color: 'var(--accent)' }}>Adresses d'enlèvement</p>
           <p className="text-xs text-gray-400 mb-3">Lieu(x), instructions, contact RDV — texte libre, apparaît dans le PDF transporteur</p>
 
           {/* Adresse principale */}
@@ -281,7 +281,7 @@ export default function ModifierContratModal({ contrat, onClose, onSaved }: Prop
 
         {error && <p className="text-red-600 text-sm bg-red-50 rounded-lg px-3 py-2">{error}</p>}
 
-        <div className="flex justify-end gap-3 pt-2">
+        <div className="modal-footer flex justify-end gap-3 pt-2">
           <button type="button" onClick={onClose} className="btn-secondary">Annuler</button>
           <button type="submit" disabled={saving} className="btn-primary">
             {saving ? 'Enregistrement...' : 'Enregistrer les modifications'}

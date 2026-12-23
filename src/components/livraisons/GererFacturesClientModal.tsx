@@ -169,7 +169,7 @@ export default function GererFacturesClientModal({ contratVente, contratAchatId,
           onClick={cloreLaFacturation}
           disabled={closing || factures.length === 0}
           className="flex-shrink-0 px-4 py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-40 transition-colors"
-          style={{ backgroundColor: '#7B2820' }}
+          style={{ backgroundColor: 'var(--accent)' }}
         >
           {closing ? 'Clôture...' : '✓ Tout facturé — Clore'}
         </button>

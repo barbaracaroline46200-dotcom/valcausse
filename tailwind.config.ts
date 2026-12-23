@@ -1,5 +1,8 @@
 import type { Config } from 'tailwindcss'
 
+// Couleur pilotée par le thème de saison (variables CSS définies dans globals.css)
+const v = (name: string) => `rgb(var(--${name}-rgb) / <alpha-value>)`
+
 const config: Config = {
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -9,81 +12,58 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Palette Valcausse — extraite du logo et du site officiel
-        cream: '#f7f5f0',
+        // ── Thème de saison ────────────────────────────────────────────
+        // accent = boutons, liens, sélection. Change avec la saison.
+        accent: {
+          DEFAULT: v('accent'),
+          hover: v('accent-hover'),
+          soft: v('accent-soft'),
+          2: v('accent-2'),
+        },
+        cream: v('bg'),
+        line: v('border'),
 
-        // Brun-bordeaux principal (texte "VALCAUSSE" dans le logo)
+        // ── Couleurs fixes (sens métier, ne changent jamais) ───────────
+        // Brun Valcausse — logo, famille Négoce
         brun: {
-          50:  '#fdf5f3',
-          100: '#f9e6e2',
-          200: '#f0c4bc',
-          300: '#e49589',
-          400: '#d0604f',
-          500: '#9b3a2c',
-          600: '#7B2820',  // couleur exacte du logo
-          700: '#641f19',
-          800: '#511811',
-          900: '#3d1009',
+          50: '#fdf5f3', 100: '#f6ece9', 200: '#ebd5cf', 300: '#d9b8b2', 400: '#b8665a',
+          500: '#9b3a2c', 600: '#7B2820', 700: '#641f19', 800: '#511811', 900: '#3d1009',
         },
-
-        // Orange/or (carré avec l'épi dans le logo)
+        // Or Valcausse — logo, famille Appro
         or: {
-          50:  '#fffbeb',
-          100: '#fef3c7',
-          200: '#fde68a',
-          300: '#f9c84a',
-          400: '#e8a81e',
-          500: '#C8941A',  // couleur exacte du logo
-          600: '#a37514',
-          700: '#7d590f',
-          800: '#5a400a',
-          900: '#3a2906',
+          50: '#fffbeb', 100: '#fcf1cf', 200: '#f5e0b3', 300: '#edc97f', 400: '#e1ac48',
+          500: '#C8941A', 600: '#a37514', 700: '#7a5408', 800: '#5a400a', 900: '#3a2906',
         },
 
-        // Bleu accent (boutons/liens du site)
-        bleu: {
-          50:  '#eff6fb',
-          100: '#d9ecf5',
-          200: '#a8d2e8',
-          300: '#72b4d7',
-          400: '#5a9ec8',
-          500: '#448ab5',  // couleur principale du site
-          600: '#366e90',  // hover du site
-          700: '#2a5570',
-          800: '#1e3d51',
-          900: '#122432',
+        // Gris chauds (remplacent les gris froids par défaut partout dans l'appli)
+        gray: {
+          50: '#FAF8F5', 100: '#F3F0EB', 200: '#E7E2DA', 300: '#D6CFC5', 400: '#A39B92',
+          500: '#756C63', 600: '#5C544D', 700: '#44403C', 800: '#292524', 900: '#1C1917',
         },
-
-        // Vert succès (conservé pour les statuts positifs)
-        vert: {
-          50:  '#f0fdf4',
-          100: '#dcfce7',
-          200: '#bbf7d0',
-          500: '#22c55e',
-          600: '#16a34a',
-          700: '#15803d',
+        // Statuts — 4 familles de couleur, teintes harmonisées
+        green: {
+          50: '#F1F7F2', 100: '#E8F1EA', 200: '#CFE3D4', 300: '#A9CDB2', 400: '#6FA67D',
+          500: '#4A8A5A', 600: '#2F6B3E', 700: '#275A34', 800: '#1F472A', 900: '#183820',
         },
-
-        // Orange alerte
-        alerte: {
-          50:  '#fff7ed',
-          100: '#ffedd5',
-          500: '#f59b00',  // orange du site
-          600: '#c47a00',
-          700: '#9a5f00',
+        red: {
+          50: '#FDF3F2', 100: '#FBE9E7', 200: '#F4CCC7', 300: '#EAA49B', 400: '#D96F62',
+          500: '#C2463A', 600: '#A8281E', 700: '#8C2119', 800: '#6F1B14', 900: '#561510',
         },
-
-        rouge: {
-          50:  '#fef2f2',
-          100: '#fee2e2',
-          500: '#ef4444',
-          600: '#dc2626',
-          700: '#b91c1c',
+        amber: {
+          50: '#FDF8EC', 100: '#FBF1DC', 200: '#F5E0B3', 300: '#EDC97F', 400: '#E1AC48',
+          500: '#C98A1E', 600: '#A86F10', 700: '#8A5A00', 800: '#6B4600', 900: '#4F3400',
+        },
+        orange: {
+          50: '#FDF4EC', 100: '#FBE7D3', 200: '#F5CDA8', 300: '#EDAE77', 400: '#E08A45',
+          500: '#CC6F27', 600: '#A8571A', 700: '#874310', 800: '#66320C', 900: '#4A2409',
+        },
+        blue: {
+          50: '#F0F5F9', 100: '#E6EFF5', 200: '#C9DAE7', 300: '#9EBDD4', 400: '#6E9BBC',
+          500: '#4A7DA2', 600: '#2D5B78', 700: '#244A62', 800: '#1C3A4D', 900: '#142A38',
         },
       },
       fontFamily: {
-        // Police officielle du site Valcausse
-        sans: ['"Open Sans"', 'Arial', 'Helvetica', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Arial', 'sans-serif'],
       },
     },
   },

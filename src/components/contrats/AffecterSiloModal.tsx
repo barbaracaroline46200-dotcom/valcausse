@@ -121,7 +121,7 @@ export default function AffecterSiloModal({ contrat, siloExistant, onClose, onSa
 
         {error && <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</p>}
 
-        <div className="flex gap-3 pt-1">
+        <div className="modal-footer flex gap-3 pt-1">
           <button type="button" onClick={onClose} className="btn-secondary flex-1">Annuler</button>
           <button type="submit" disabled={saving || !siloNom || !quantite} className="btn-primary flex-1 disabled:opacity-50">
             {saving ? 'Enregistrement...' : isEdit ? 'Modifier' : 'Affecter'}

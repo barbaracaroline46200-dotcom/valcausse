@@ -179,8 +179,8 @@ export default function ContratsPage() {
     <div className="space-y-6 pb-10">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#7B2820' }}>
-            <FileText size={24} style={{ color: '#C8941A' }} />
+          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
+            <FileText size={24} style={{ color: 'var(--accent-2)' }} />
             Contrats d'achat
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">
@@ -225,7 +225,7 @@ export default function ContratsPage() {
       )}
 
       {q && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm" style={{ backgroundColor: '#fdf5f3', color: '#7B2820' }}>
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}>
           <span>🔍 Recherche : <strong>« {q} »</strong> — {filtered.length} résultat{filtered.length > 1 ? 's' : ''}</span>
           <a href="/contrats" className="ml-auto text-xs underline opacity-60 hover:opacity-100">Effacer</a>
         </div>
@@ -354,9 +354,9 @@ export default function ContratsPage() {
             {/* ── Ligne de totaux ── */}
             {filtered.length > 0 && (
               <tfoot>
-                <tr className="border-t-2" style={{ borderColor: '#e4b5ad', backgroundColor: '#fdf5f3' }}>
+                <tr className="border-t-2" style={{ borderColor: 'rgb(var(--accent-rgb) / 0.3)', backgroundColor: 'var(--accent-soft)' }}>
                   <td colSpan={5} className="px-4 py-3">
-                    <span className="text-xs font-bold uppercase tracking-wide" style={{ color: '#7B2820' }}>
+                    <span className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--accent)' }}>
                       Total — {filtered.length} contrat{filtered.length > 1 ? 's' : ''}
                     </span>
                   </td>

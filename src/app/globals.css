@@ -2,114 +2,200 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ══════════════════════════════════════════════════════════════════════
+   Thèmes de saison
+   Seuls l'accent (boutons, liens, sélection), le fond et les bordures
+   changent. Le logo, Négoce/Appro, les céréales et les statuts restent fixes.
+   Les valeurs sont en canaux RGB pour que Tailwind gère l'opacité
+   (bg-accent/10…). Pour un style inline : var(--accent), var(--accent-soft)…
+   ══════════════════════════════════════════════════════════════════════ */
+:root,
+[data-theme='automne'] {
+  --accent-rgb: 123 40 32;        /* brun Valcausse */
+  --accent-hover-rgb: 92 28 22;
+  --accent-soft-rgb: 246 236 233;
+  --accent-2-rgb: 200 148 26;     /* or */
+  --bg-rgb: 245 243 238;
+  --border-rgb: 231 226 218;
+}
+[data-theme='printemps'] {
+  --accent-rgb: 70 112 58;
+  --accent-hover-rgb: 53 87 44;
+  --accent-soft-rgb: 232 240 225;
+  --accent-2-rgb: 128 153 56;
+  --bg-rgb: 243 246 238;
+  --border-rgb: 223 230 214;
+}
+[data-theme='ete'] {
+  --accent-rgb: 154 91 12;
+  --accent-hover-rgb: 122 71 8;
+  --accent-soft-rgb: 251 239 213;
+  --accent-2-rgb: 200 148 26;
+  --bg-rgb: 251 247 236;
+  --border-rgb: 237 226 200;
+}
+[data-theme='hiver'] {
+  --accent-rgb: 47 74 98;
+  --accent-hover-rgb: 35 57 77;
+  --accent-soft-rgb: 227 235 243;
+  --accent-2-rgb: 110 140 168;
+  --bg-rgb: 241 244 247;
+  --border-rgb: 220 227 234;
+}
+:root {
+  --accent: rgb(var(--accent-rgb));
+  --accent-hover: rgb(var(--accent-hover-rgb));
+  --accent-soft: rgb(var(--accent-soft-rgb));
+  --accent-2: rgb(var(--accent-2-rgb));
+  --bg: rgb(var(--bg-rgb));
+  --border: rgb(var(--border-rgb));
+}
+
 @layer base {
   html {
-    @apply bg-cream text-gray-800;
-    font-family: 'Open Sans', Arial, Helvetica, sans-serif;
+    @apply bg-cream text-gray-900 antialiased;
+    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
   }
-
   body {
     @apply bg-cream min-h-screen;
+  }
+  /* Chiffres à largeur fixe partout : les colonnes de tonnages s'alignent */
+  table, input, .num {
+    font-variant-numeric: tabular-nums;
+  }
+  a { transition: color .15s; }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
 @layer components {
-  /* Badges famille — couleurs Valcausse */
-  .badge-appro {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold;
-    background-color: #fef3c7;
-    color: #7B2820;
+  /* ── Pastilles de statut : 4 couleurs ─────────────────────────────── */
+  .chip {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold whitespace-nowrap;
   }
-  .badge-negoce {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold;
-    background-color: #d9ecf5;
-    color: #2a5570;
-  }
-  .badge-en_cours {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold;
-    background-color: #fff3d0;
-    color: #a37514;
-  }
-  .badge-clos {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800;
-  }
-  .badge-alerte {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700;
-  }
+  .chip-ok      { @apply chip bg-green-100 text-green-700; }
+  .chip-warn    { @apply chip bg-amber-100 text-amber-700; }
+  .chip-danger  { @apply chip bg-red-100 text-red-600; }
+  .chip-info    { @apply chip bg-blue-100 text-blue-600; }
+  .chip-neutral { @apply chip bg-gray-100 text-gray-700; }
 
+  /* Familles — point de couleur fixe, sans émoji */
+  .badge-appro  { @apply chip bg-or-100 text-or-700; }
+  .badge-negoce { @apply chip bg-brun-100 text-brun-600; }
+  .badge-en_cours { @apply chip-warn; }
+  .badge-clos     { @apply chip-ok; }
+  .badge-alerte   { @apply chip-danger; }
+
+  /* ── Cartes ───────────────────────────────────────────────────────── */
   .card {
-    @apply bg-white rounded-2xl p-5;
-    border: 1px solid #ede9e3;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.03);
+    @apply bg-white rounded-xl p-5 border border-line;
   }
   .card-section {
-    @apply bg-white rounded-2xl;
-    border: 1px solid #ede9e3;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.03);
+    @apply bg-white rounded-xl border border-line;
+  }
+  .card-header {
+    @apply flex items-center gap-3 px-5 py-4 border-b border-gray-100;
+  }
+  .card-title {
+    @apply text-[15px] font-semibold text-gray-900;
   }
 
-  /* Bouton principal — brun-bordeaux Valcausse */
+  /* ── Titres de page ───────────────────────────────────────────────── */
+  .page-title {
+    @apply text-[26px] leading-tight font-bold tracking-tight text-gray-900 flex items-center gap-2.5;
+  }
+  .page-subtitle {
+    @apply text-sm text-gray-500 mt-1;
+  }
+
+  /* ── Boutons : une seule action principale par écran ──────────────── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed;
+  }
   .btn-primary {
-    @apply inline-flex items-center gap-2 px-4 py-2 text-white font-semibold rounded-lg transition-colors text-sm;
-    background-color: #7B2820;
+    @apply btn bg-accent text-white hover:bg-accent-hover;
   }
-  .btn-primary:hover {
-    background-color: #641f19;
-  }
-
-  /* Bouton secondaire */
   .btn-secondary {
-    @apply inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 font-semibold rounded-lg border border-gray-200 transition-colors text-sm;
-    color: #7B2820;
+    @apply btn bg-white text-gray-900 font-medium border border-gray-300 hover:bg-gray-50;
   }
-
+  .btn-ghost {
+    @apply btn bg-transparent text-accent font-medium hover:bg-accent-soft;
+  }
   .btn-danger {
-    @apply inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors text-sm;
+    @apply btn bg-white text-red-600 font-medium border border-red-200 hover:bg-red-50;
   }
-
-  /* Bouton accent — orange/or Valcausse */
+  .btn-danger-solid {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+  /* Ancien bouton « accent or » : aligné sur le bouton principal */
   .btn-accent {
-    @apply inline-flex items-center gap-2 px-4 py-2 text-white font-semibold rounded-lg transition-colors text-sm;
-    background-color: #C8941A;
+    @apply btn-primary;
   }
-  .btn-accent:hover {
-    background-color: #a37514;
+  .btn-sm {
+    @apply h-8 px-2.5 text-[13px];
   }
 
+  /* ── Champs ───────────────────────────────────────────────────────── */
   .input {
-    @apply block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white;
+    @apply block w-full h-9 rounded-lg border border-gray-300 px-3 text-sm bg-white text-gray-900 placeholder:text-gray-400 transition-shadow;
     outline: none;
   }
+  textarea.input { @apply h-auto py-2; }
+  select.input { @apply pr-8; }
   .input:focus {
     outline: none;
-    border-color: #448ab5;
-    box-shadow: 0 0 0 3px rgba(68, 138, 181, 0.15);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
-
   .label {
-    @apply block text-sm font-semibold mb-1;
-    color: #5a3020;
+    @apply block text-[13px] font-medium mb-1.5 text-gray-700;
   }
 
+  /* ── Tableaux ─────────────────────────────────────────────────────── */
   .table-header {
-    @apply text-xs font-semibold uppercase tracking-wide px-4 py-3 text-left;
-    color: #7B2820;
-    opacity: 0.7;
+    @apply text-xs font-semibold px-4 py-2.5 text-left text-gray-500 bg-gray-50 border-b border-gray-200 whitespace-nowrap;
   }
   .table-cell {
-    @apply px-4 py-3 text-sm text-gray-800;
+    @apply px-4 py-3 text-[13px] text-gray-900;
   }
   .table-row {
     @apply border-t border-gray-100 transition-colors;
   }
   .table-row:hover {
-    background-color: #fdf5f3;
+    @apply bg-gray-50;
   }
 
-  /* Liens actifs dans la sidebar */
+  /* Liens actifs dans le menu */
   .nav-active {
-    background-color: #fdf5f3;
-    color: #7B2820;
-    font-weight: 600;
+    @apply bg-accent-soft text-accent font-semibold;
   }
+
+  /* Barre de boutons des fenêtres : toujours visible en bas */
+  .modal-footer {
+    @apply sticky z-10 items-center border-t border-gray-100 bg-gray-50;
+    bottom: -1.5rem;
+    margin: 1.25rem -1.5rem -1.5rem;
+    padding: 0.875rem 1.5rem;
+  }
+
+  /* ── Chargement « squelette » ─────────────────────────────────────── */
+  .skeleton {
+    @apply rounded-md bg-gray-200;
+    animation: skeleton-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+@media print {
+  html, body { background: #fff !important; }
 }

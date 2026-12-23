@@ -122,7 +122,7 @@ export default function TarifsTransportPage() {
     charger()
   }
 
-  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="animate-spin" size={32} style={{ color: '#7B2820' }} /></div>
+  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="animate-spin" size={32} style={{ color: 'var(--accent)' }} /></div>
 
   return (
     <div className="space-y-6 pb-10">
@@ -130,8 +130,8 @@ export default function TarifsTransportPage() {
       {/* Titre */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#7B2820' }}>
-            <Truck size={22} style={{ color: '#C8941A' }} />
+          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
+            <Truck size={22} style={{ color: 'var(--accent-2)' }} />
             Tarifs transport
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">Grille tarifaire par transporteur et par trajet — comparaison des prix au départ</p>
@@ -145,8 +145,8 @@ export default function TarifsTransportPage() {
 
       {/* Formulaire ajout */}
       {showForm && isAdmin && (
-        <form onSubmit={ajouterTarif} className="card space-y-4 border-2" style={{ borderColor: '#e4b5ad' }}>
-          <h2 className="font-bold text-sm" style={{ color: '#7B2820' }}>Nouveau tarif</h2>
+        <form onSubmit={ajouterTarif} className="card space-y-4 border-2" style={{ borderColor: 'rgb(var(--accent-rgb) / 0.3)' }}>
+          <h2 className="font-bold text-sm" style={{ color: 'var(--accent)' }}>Nouveau tarif</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
               <label className="label">Transporteur *</label>
@@ -219,7 +219,7 @@ export default function TarifsTransportPage() {
       {/* ── Comparateur ── */}
       <div className="card space-y-4">
         <h2 className="font-bold flex items-center gap-2 text-gray-800">
-          <Search size={17} style={{ color: '#C8941A' }} />
+          <Search size={17} style={{ color: 'var(--accent-2)' }} />
           Comparer les transporteurs sur un trajet
         </h2>
         <div className="flex flex-wrap gap-3 items-end">
@@ -283,7 +283,7 @@ export default function TarifsTransportPage() {
                   className="flex items-center gap-4 px-4 py-3 rounded-xl border"
                   style={{
                     backgroundColor: i === 0 ? '#f0fdf4' : '#fafaf8',
-                    borderColor: i === 0 ? '#bbf7d0' : '#ede9e3',
+                    borderColor: i === 0 ? '#bbf7d0' : '#E7E2DA',
                   }}
                 >
                   {i === 0 && <Trophy size={18} className="text-green-600 flex-shrink-0" />}
@@ -321,7 +321,7 @@ export default function TarifsTransportPage() {
 
       {/* ── Grille complète des tarifs ── */}
       <div className="card-section overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between" style={{ backgroundColor: '#fdf5f3' }}>
+        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between" style={{ backgroundColor: 'var(--accent-soft)' }}>
           <h2 className="font-bold text-gray-800">Tous les tarifs ({tarifs.length})</h2>
         </div>
         {tarifs.length === 0 ? (
@@ -371,7 +371,7 @@ export default function TarifsTransportPage() {
                       ) : (
                         <span
                           className="font-bold"
-                          style={{ color: '#7B2820' }}
+                          style={{ color: 'var(--accent)' }}
                           onClick={() => isAdmin ? (setEditId(t.id), setEditPrix(String(t.prix_par_tonne))) : undefined}
                           title={isAdmin ? 'Cliquer pour modifier' : undefined}
                         >

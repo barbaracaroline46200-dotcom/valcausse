@@ -231,7 +231,7 @@ export default function NouveauContratModal({ onClose, onSaved }: Props) {
         <div className="border-t border-gray-100 pt-4">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <p className="font-semibold text-sm" style={{ color: '#7B2820' }}>Livraisons planifiées</p>
+              <p className="font-semibold text-sm" style={{ color: 'var(--accent)' }}>Livraisons planifiées</p>
               <p className="text-xs text-gray-400">
                 {livraisons.length > 0
                   ? `${livraisons.length} livraison(s) générée(s) automatiquement — renseignez le mois pour chacune`
@@ -279,7 +279,7 @@ export default function NouveauContratModal({ onClose, onSaved }: Props) {
 
         {error && <p className="text-red-600 text-sm bg-red-50 rounded-lg px-3 py-2">{error}</p>}
 
-        <div className="flex justify-end gap-3 pt-2">
+        <div className="modal-footer flex justify-end gap-3 pt-2">
           <button type="button" onClick={onClose} className="btn-secondary">Annuler</button>
           <button type="submit" disabled={saving} className="btn-primary">
             {saving ? 'Enregistrement...' : 'Créer le contrat'}

@@ -1,27 +1,16 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from 'lucide-react'
+import { couleurCereale } from '@/lib/theme'
 
 const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
 const MOIS_NOMS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
   'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre']
 
-const PRODUIT_COLORS: Record<string, string> = {
-  'blé': '#c8941a', 'ble': '#c8941a',
-  'orge': '#7B5EA7', 'orge de printemps': '#7B5EA7',
-  'maïs': '#e07b39', 'mais': '#e07b39',
-  'tournesol': '#e0c23a',
-  'colza': '#4a9e6b',
-  'soja': '#2a7a9e', 'tourteau': '#2a7a9e',
-  'triticale': '#a05050',
-  'pois': '#6baa6b',
-}
-
 function getCouleur(produitNom: string, type: string) {
-  if (type === 'realisee') return { bg: '#dcfce7', border: '#16a34a', text: '#15803d' }
-  const key = Object.keys(PRODUIT_COLORS).find(k => produitNom?.toLowerCase().includes(k))
-  const color = key ? PRODUIT_COLORS[key] : '#7B2820'
-  return { bg: color + '20', border: color, text: color }
+  if (type === 'realisee') return { bg: '#E8F1EA', border: '#2F6B3E', text: '#2F6B3E' }
+  const c = couleurCereale(produitNom)
+  return { bg: c.bg, border: c.dot, text: c.fg }
 }
 
 // Calcule le lundi de la semaine ISO n de l'année y
@@ -186,20 +175,20 @@ export default function CalendrierLivraisons() {
     <div className="card overflow-hidden">
       {/* Header */}
       <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between"
-           style={{ backgroundColor: '#fdf5f3' }}>
+           style={{ backgroundColor: 'var(--accent-soft)' }}>
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white text-lg"
-               style={{ backgroundColor: '#7B2820' }}>📅</div>
+               style={{ backgroundColor: 'var(--accent)' }}>📅</div>
           <div>
             <h2 className="font-bold" style={{ color: '#3a1e1a' }}>Calendrier des livraisons</h2>
-            <p className="text-xs" style={{ color: '#7B2820', opacity: 0.7 }}>Vue 2 semaines — planifiées et réalisées</p>
+            <p className="text-xs" style={{ color: 'var(--accent)', opacity: 0.7 }}>Vue 2 semaines — planifiées et réalisées</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={prev} className="p-1.5 rounded-lg hover:bg-white border border-gray-200 transition-colors">
             <ChevronLeft size={16} className="text-gray-600" />
           </button>
-          <span className="font-bold text-sm w-52 text-center capitalize" style={{ color: '#7B2820' }}>
+          <span className="font-bold text-sm w-52 text-center capitalize" style={{ color: 'var(--accent)' }}>
             {labelPeriode}
           </span>
           <button onClick={next} className="p-1.5 rounded-lg hover:bg-white border border-gray-200 transition-colors">
@@ -219,15 +208,15 @@ export default function CalendrierLivraisons() {
       {/* Légende */}
       <div className="px-5 py-2 flex items-center gap-4 border-b border-gray-100 bg-gray-50/50 flex-wrap">
         <div className="flex items-center gap-1.5 text-xs text-gray-500">
-          <span className="w-3 h-3 rounded-sm inline-block" style={{ backgroundColor: '#C8941A', opacity: 0.7 }} />
+          <span className="w-3 h-3 rounded-sm inline-block" style={{ backgroundColor: 'var(--accent-2)', opacity: 0.7 }} />
           Planifiée (date fixe)
         </div>
         <div className="flex items-center gap-1.5 text-xs text-gray-500">
-          <span className="w-3 h-3 rounded-sm inline-block border-2 border-dashed" style={{ borderColor: '#C8941A' }} />
+          <span className="w-3 h-3 rounded-sm inline-block border-2 border-dashed" style={{ borderColor: 'var(--accent-2)' }} />
           Planifiée (semaine)
         </div>
         <div className="flex items-center gap-1.5 text-xs text-gray-500">
-          <span className="w-3 h-3 rounded-sm inline-block" style={{ backgroundColor: '#16a34a', opacity: 0.7 }} />
+          <span className="w-3 h-3 rounded-sm inline-block" style={{ backgroundColor: '#2F6B3E', opacity: 0.7 }} />
           Réalisée
         </div>
         {livsNonFix.length > 0 && (
@@ -266,7 +255,7 @@ export default function CalendrierLivraisons() {
                 {livsS.length > 0 && (
                   <div className="grid grid-cols-7 mb-0.5">
                     <div className="col-span-7 flex flex-wrap gap-1 px-1 py-0.5 rounded-md border-2 border-dashed mb-1"
-                         style={{ borderColor: '#C8941A', backgroundColor: '#fff8f0' }}>
+                         style={{ borderColor: 'var(--accent-2)', backgroundColor: '#fff8f0' }}>
                       {livsS.map(l => {
                         const c = getCouleur(l.produit, l.type)
                         return (
@@ -291,11 +280,11 @@ export default function CalendrierLivraisons() {
                       <div key={di}
                            className={`min-h-[72px] rounded-lg p-1 ${isToday ? 'ring-2' : ''}`}
                            style={{
-                             backgroundColor: isToday ? '#fdf5f3' : 'white',
-                             border: isToday ? '2px solid #7B2820' : '1px solid #f3f4f6',
+                             backgroundColor: isToday ? 'var(--accent-soft)' : 'white',
+                             border: isToday ? '2px solid #7B2820' : '1px solid #F3F0EB',
                            }}>
                         <div className={`text-xs font-semibold mb-1 ${isToday ? 'text-white w-5 h-5 rounded-full flex items-center justify-center text-center' : 'text-gray-500'}`}
-                             style={isToday ? { backgroundColor: '#7B2820' } : {}}>
+                             style={isToday ? { backgroundColor: 'var(--accent)' } : {}}>
                           {day.getDate()}
                         </div>
                         <div className="space-y-0.5">

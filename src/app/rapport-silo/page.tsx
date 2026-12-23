@@ -6,7 +6,7 @@ import {
   type FiltresRapportSilo, type LigneRapportSilo, type TypeSilo,
 } from '@/lib/rapport-silo'
 
-const BRUN = '#7B2820'
+const BRUN = 'var(--accent)'
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10)
@@ -63,7 +63,7 @@ function MultiSelect({
         onClick={() => setOpen(v => !v)}
         className={`input text-sm py-1.5 flex items-center gap-1 w-44 justify-between ${selected.length > 0 ? 'border-orange-400 bg-orange-50' : ''}`}
       >
-        <span className="truncate text-left flex-1" style={{ color: selected.length > 0 ? '#c2410c' : undefined }}>
+        <span className="truncate text-left flex-1" style={{ color: selected.length > 0 ? '#A8571A' : undefined }}>
           {label2}
         </span>
         {selected.length > 0
@@ -254,7 +254,7 @@ export default function RapportSiloPage() {
                     </div>
                     <div className="overflow-auto">
                       <table className="w-full text-xs table-fixed">
-                        <thead style={{ backgroundColor: '#fdf5f3' }}>
+                        <thead style={{ backgroundColor: 'var(--accent-soft)' }}>
                           <tr>
                             <th className="px-3 py-2 text-left font-semibold text-gray-600 w-24">Date</th>
                             <th className="px-3 py-2 text-left font-semibold text-gray-600 w-32">Produit</th>

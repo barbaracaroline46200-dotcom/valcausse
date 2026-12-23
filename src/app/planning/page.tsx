@@ -38,7 +38,7 @@ function rowStyle(famille: string, stripe: number) {
 }
 
 function familleColor(famille: string) {
-  return famille === 'negoce' ? '#7B2820' : '#2a5570'
+  return famille === 'negoce' ? 'var(--accent)' : '#244A62'
 }
 
 // Colonnes fixes (gelées) : État, Céréale, N° Contrat, Fournisseur, N° Contrat V., Agriculteur, Transporteur
@@ -57,7 +57,7 @@ function frozenThStyle(i: number): CSSProperties {
     left: FROZEN_LEFTS[i],
     zIndex: 20,
     width: FROZEN_WIDTHS[i],
-    backgroundColor: '#fdf5f3',
+    backgroundColor: 'var(--accent-soft)',
     ...(i === FROZEN_WIDTHS.length - 1 ? { borderRight: '2px solid #e4b5ad' } : {}),
   }
 }
@@ -116,7 +116,7 @@ function MultiSelect({
         onClick={() => setOpen(v => !v)}
         className={`input text-sm py-1.5 flex items-center gap-1 min-w-[11rem] justify-between ${selected.length > 0 ? 'border-orange-400 bg-orange-50' : ''}`}
       >
-        <span className="truncate text-left flex-1" style={{ color: selected.length > 0 ? '#c2410c' : undefined }}>
+        <span className="truncate text-left flex-1" style={{ color: selected.length > 0 ? '#A8571A' : undefined }}>
           {label2}
         </span>
         {selected.length > 0
@@ -359,7 +359,7 @@ export default function PlanningPage() {
       {/* Header */}
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold" style={{ color: '#7B2820' }}>Planning des livraisons</h1>
+          <h1 className="text-2xl font-bold" style={{ color: 'var(--accent)' }}>Planning des livraisons</h1>
           <p className="text-gray-500 text-sm mt-0.5">Vue matricielle — livraisons planifiées par mois</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -409,11 +409,11 @@ export default function PlanningPage() {
         </span>
         <span className="text-gray-300">|</span>
         <span className="flex items-center gap-1.5">
-          <span className="font-mono font-bold" style={{ color: '#7B2820' }}>N° Contrat</span>
+          <span className="font-mono font-bold" style={{ color: 'var(--accent)' }}>N° Contrat</span>
           Négoce
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="font-mono font-bold" style={{ color: '#2a5570' }}>N° Contrat</span>
+          <span className="font-mono font-bold" style={{ color: '#244A62' }}>N° Contrat</span>
           Appro
         </span>
         <span className="ml-4 text-gray-400">{filtered.length} livraison{filtered.length > 1 ? 's' : ''}</span>
@@ -428,7 +428,7 @@ export default function PlanningPage() {
               {moisRange.map(k => <col key={k} style={{ width: MOIS_COL_WIDTH }} />)}
             </colgroup>
             <thead className="sticky top-0 z-10">
-              <tr className="border-b-2" style={{ borderColor: '#e4b5ad', backgroundColor: '#fdf5f3' }}>
+              <tr className="border-b-2" style={{ borderColor: 'rgb(var(--accent-rgb) / 0.3)', backgroundColor: 'var(--accent-soft)' }}>
                 {/* Colonnes fixes (gelées à gauche) */}
                 <th className="px-3 py-2.5 text-left font-semibold text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(0)}>État</th>
                 <th className="px-3 py-2.5 text-left font-semibold text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenThStyle(1)}>Céréale</th>
@@ -496,8 +496,8 @@ export default function PlanningPage() {
                     </td>
                     {g.isFirstOfBlock && (
                       <>
-                        <td rowSpan={g.blockBuyerCount} className="px-3 py-2 font-medium text-gray-800 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(1, rowSty.backgroundColor, { borderBottom: '1px solid #f3f4f6' })}>{g.ca.produit?.nom ?? g.cv?.produit?.nom ?? '—'}</td>
-                        <td rowSpan={g.blockBuyerCount} className="px-3 py-2 font-mono text-gray-700 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(2, rowSty.backgroundColor, { borderBottom: '1px solid #f3f4f6' })}>
+                        <td rowSpan={g.blockBuyerCount} className="px-3 py-2 font-medium text-gray-800 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(1, rowSty.backgroundColor, { borderBottom: '1px solid #F3F0EB' })}>{g.ca.produit?.nom ?? g.cv?.produit?.nom ?? '—'}</td>
+                        <td rowSpan={g.blockBuyerCount} className="px-3 py-2 font-mono text-gray-700 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(2, rowSty.backgroundColor, { borderBottom: '1px solid #F3F0EB' })}>
                           {g.ca.id && g.ca.numero_contrat
                             ? <Link href={`/contrats/${g.ca.id}`} className="font-semibold hover:underline" style={{ color: familleColor(g.ca.famille) }}>{g.ca.numero_contrat}</Link>
                             : (g.ca.numero_contrat ?? '—')
@@ -506,12 +506,12 @@ export default function PlanningPage() {
                             <span className="text-gray-400 font-normal"> ({formatT(g.ca.quantite_totale)})</span>
                           )}
                           {g.blockBuyerCount > 1 && (
-                            <span className="ml-1.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-white text-[9px] font-bold align-middle" style={{ backgroundColor: '#7B2820' }} title={`${g.blockBuyerCount} acheteurs sur ce contrat`}>
+                            <span className="ml-1.5 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-white text-[9px] font-bold align-middle" style={{ backgroundColor: 'var(--accent)' }} title={`${g.blockBuyerCount} acheteurs sur ce contrat`}>
                               {g.blockBuyerCount}
                             </span>
                           )}
                         </td>
-                        <td rowSpan={g.blockBuyerCount} className="px-3 py-2 text-gray-700 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(3, rowSty.backgroundColor, { borderBottom: '1px solid #f3f4f6' })}>{g.ca.fournisseur?.nom ?? '—'}</td>
+                        <td rowSpan={g.blockBuyerCount} className="px-3 py-2 text-gray-700 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(3, rowSty.backgroundColor, { borderBottom: '1px solid #F3F0EB' })}>{g.ca.fournisseur?.nom ?? '—'}</td>
                       </>
                     )}
                     <td className="px-3 py-2 font-mono text-gray-600 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(4, rowSty.backgroundColor)}>
@@ -527,7 +527,7 @@ export default function PlanningPage() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap overflow-hidden text-ellipsis" style={frozenTdStyle(5, rowSty.backgroundColor)}>
                       {g.isSilo
-                        ? <span className="font-semibold" style={{ color: '#C8941A' }}>{g.clientNom}</span>
+                        ? <span className="font-semibold" style={{ color: 'var(--accent-2)' }}>{g.clientNom}</span>
                         : <span className="text-gray-800">{g.clientNom}</span>
                       }
                     </td>
@@ -539,13 +539,13 @@ export default function PlanningPage() {
                           {m && m.nbRealisee > 0 ? (
                             <span
                               className="inline-flex items-center justify-center w-6 h-6 rounded font-bold text-white text-[11px]"
-                              style={{ backgroundColor: '#15803d' }}
+                              style={{ backgroundColor: '#2F6B3E' }}
                               title={`Réalisée — ${formatT(m.qtyRealisee)}${m.nbRealisee > 1 ? ` (${m.nbRealisee} livraisons)` : ''}`}
                             >✓</span>
                           ) : m && m.nbPlanifiee > 0 ? (
                             <span
                               className="inline-flex items-center justify-center w-6 h-6 rounded font-bold text-white text-[11px]"
-                              style={{ backgroundColor: g.ca.famille === 'negoce' ? '#7B2820' : '#2a5570' }}
+                              style={{ backgroundColor: g.ca.famille === 'negoce' ? 'var(--accent)' : '#244A62' }}
                               title={`Planifiée — ${formatT(m.qtyPlanifiee)}${m.nbPlanifiee > 1 ? ` (${m.nbPlanifiee} livraisons)` : ''}`}
                             >✕</span>
                           ) : null}
@@ -576,8 +576,8 @@ export default function PlanningPage() {
                         <span
                           className="text-xs font-bold px-1.5 py-0.5 rounded"
                           style={{
-                            backgroundColor: hasRealisee && !hasPlanifiee ? '#dcfce7' : hasPlanifiee && !hasRealisee ? '#fde8e5' : '#fef9c3',
-                            color: hasRealisee && !hasPlanifiee ? '#15803d' : hasPlanifiee && !hasRealisee ? '#7B2820' : '#854d0e',
+                            backgroundColor: hasRealisee && !hasPlanifiee ? '#E8F1EA' : hasPlanifiee && !hasRealisee ? '#fde8e5' : '#fef9c3',
+                            color: hasRealisee && !hasPlanifiee ? '#2F6B3E' : hasPlanifiee && !hasRealisee ? 'var(--accent)' : '#854d0e',
                           }}
                         >
                           {formatT(tonnes)}
@@ -601,7 +601,7 @@ export default function PlanningPage() {
             <div className="flex items-center gap-6 px-4 py-3 border-t-2 border-gray-200 bg-gray-50 text-sm flex-wrap">
               <span className="font-semibold text-gray-500 uppercase tracking-wide text-xs">Totaux ({filtered.length} livraisons)</span>
               <span className="flex items-center gap-2">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded font-bold text-white text-[10px]" style={{ backgroundColor: '#15803d' }}>✓</span>
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded font-bold text-white text-[10px]" style={{ backgroundColor: '#2F6B3E' }}>✓</span>
                 <span className="text-gray-700">
                   <strong className="text-green-700">{realisees.length}</strong> réalisée{realisees.length > 1 ? 's' : ''}
                   <span className="ml-1.5 font-semibold text-green-700">{formatT(tonnesRealisees)}</span>
@@ -609,10 +609,10 @@ export default function PlanningPage() {
               </span>
               <span className="text-gray-300">|</span>
               <span className="flex items-center gap-2">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded font-bold text-white text-[10px]" style={{ backgroundColor: '#7B2820' }}>✕</span>
+                <span className="inline-flex items-center justify-center w-5 h-5 rounded font-bold text-white text-[10px]" style={{ backgroundColor: 'var(--accent)' }}>✕</span>
                 <span className="text-gray-700">
-                  <strong style={{ color: '#7B2820' }}>{planifiees.length}</strong> planifiée{planifiees.length > 1 ? 's' : ''}
-                  <span className="ml-1.5 font-semibold" style={{ color: '#7B2820' }}>{formatT(tonnesPlanifiees)}</span>
+                  <strong style={{ color: 'var(--accent)' }}>{planifiees.length}</strong> planifiée{planifiees.length > 1 ? 's' : ''}
+                  <span className="ml-1.5 font-semibold" style={{ color: 'var(--accent)' }}>{formatT(tonnesPlanifiees)}</span>
                 </span>
               </span>
               <span className="text-gray-300">|</span>

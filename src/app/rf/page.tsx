@@ -36,7 +36,7 @@ export default function RfPage() {
   return (
     <div className="space-y-8 pb-10">
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#dc2626' }}>
+        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#A8281E' }}>
           <FileWarning size={22} />
           RF à récupérer
           {rfManquants.length > 0 && (

@@ -66,7 +66,7 @@ function MadTable({ livraisons, onSaved }: { livraisons: any[], onSaved: () => v
                     onClick={() => saveMad(l.id)}
                     disabled={!vals[l.id]?.trim() || saving === l.id}
                     className="px-2 py-1 rounded-lg text-xs font-semibold text-white disabled:opacity-40 transition-colors"
-                    style={{ backgroundColor: '#d97706' }}
+                    style={{ backgroundColor: '#A86F10' }}
                   >
                     {saving === l.id ? '…' : '✓'}
                   </button>
@@ -217,14 +217,14 @@ export default function DashboardPage() {
   return (
     <>
     {toast && (
-      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-lg text-white text-sm font-semibold flex items-center gap-2 animate-fade-in" style={{ backgroundColor: '#15803d' }}>
+      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-lg text-white text-sm font-semibold flex items-center gap-2 animate-fade-in" style={{ backgroundColor: '#2F6B3E' }}>
         ✓ {toast}
       </div>
     )}
     <div className="space-y-8 pb-10">
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold" style={{ color: '#7B2820' }}>Tableau de bord</h1>
+          <h1 className="text-2xl font-bold" style={{ color: 'var(--accent)' }}>Tableau de bord</h1>
           <p className="text-gray-500 text-sm mt-0.5">{new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         </div>
         <div className="flex items-center gap-3">
@@ -238,7 +238,7 @@ export default function DashboardPage() {
             value={filtAnnee}
             onChange={e => setFiltAnnee(e.target.value)}
             className="input w-32 text-sm font-semibold py-1.5"
-            style={{ color: '#7B2820', borderColor: '#e4b5ad' }}
+            style={{ color: 'var(--accent)', borderColor: 'rgb(var(--accent-rgb) / 0.3)' }}
           >
             {anneesDisponibles.map(a => (
               <option key={a} value={a}>{a}</option>
@@ -249,15 +249,15 @@ export default function DashboardPage() {
 
       {/* Bloc Agenda du jour — admin uniquement */}
       {isAdmin && (agendaToday.length > 0) && (
-        <div className="rounded-xl border-2 p-4" style={{ borderColor: '#C8941A', backgroundColor: '#fffdf5' }}>
+        <div className="rounded-xl border-2 p-4" style={{ borderColor: 'var(--accent-2)', backgroundColor: '#FFFCF3' }}>
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <CalendarDays size={18} style={{ color: '#C8941A' }} />
-              <span className="font-bold text-sm" style={{ color: '#7B2820' }}>
+              <CalendarDays size={18} style={{ color: 'var(--accent-2)' }} />
+              <span className="font-bold text-sm" style={{ color: 'var(--accent)' }}>
                 À faire — {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
               </span>
             </div>
-            <Link href="/agenda" className="text-xs font-medium hover:underline" style={{ color: '#C8941A' }}>
+            <Link href="/agenda" className="text-xs font-medium hover:underline" style={{ color: 'var(--accent-2)' }}>
               Voir l'agenda →
             </Link>
           </div>
@@ -277,7 +277,7 @@ export default function DashboardPage() {
                 >
                   {note.fait
                     ? <CheckCircle2 size={18} className="text-green-500" />
-                    : <Circle size={18} style={{ color: '#C8941A' }} />
+                    : <Circle size={18} style={{ color: 'var(--accent-2)' }} />
                   }
                 </button>
                 <div className="min-w-0 flex-1">
@@ -300,10 +300,10 @@ export default function DashboardPage() {
       {/* Résumé année — cartes horizontales style mockup */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {([
-          { label: 'Contrats en cours', value: contratsEnCours,                     sub: 'campagne active',      Icon: ClipboardList, iconBg: '#fff3d0', iconColor: '#a37514' },
-          { label: 'Contrats clos',     value: contratsClos,                         sub: 'soldés cette année',   Icon: CheckCircle,   iconBg: '#dcfce7', iconColor: '#15803d' },
-          { label: 'Négoce livré',      value: formatTonnes(parFamille.negoce.livre), sub: 'cumul année agricole', Icon: Wheat,         iconBg: '#fde8e5', iconColor: '#7B2820' },
-          { label: 'Appro livré',       value: formatTonnes(parFamille.appro.livre),  sub: 'cumul année agricole', Icon: Sprout,        iconBg: '#dbeafe', iconColor: '#2a5570' },
+          { label: 'Contrats en cours', value: contratsEnCours,                     sub: 'campagne active',      Icon: ClipboardList, iconBg: '#FBF1DC', iconColor: '#a37514' },
+          { label: 'Contrats clos',     value: contratsClos,                         sub: 'soldés cette année',   Icon: CheckCircle,   iconBg: '#E8F1EA', iconColor: '#2F6B3E' },
+          { label: 'Négoce livré',      value: formatTonnes(parFamille.negoce.livre), sub: 'cumul année agricole', Icon: Wheat,         iconBg: '#fde8e5', iconColor: 'var(--accent)' },
+          { label: 'Appro livré',       value: formatTonnes(parFamille.appro.livre),  sub: 'cumul année agricole', Icon: Sprout,        iconBg: '#dbeafe', iconColor: '#244A62' },
         ] as any[]).map(item => (
           <div key={item.label} className="card flex items-center gap-4">
             <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: item.iconBg }}>
@@ -322,7 +322,7 @@ export default function DashboardPage() {
       {chartData.length > 0 && (
         <div className="card">
           <div className="flex items-center gap-3 mb-5">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: '#fff3d0' }}>
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: '#FBF1DC' }}>
               <TrendingUp size={18} style={{ color: '#a37514' }} />
             </div>
             <div>
@@ -332,7 +332,7 @@ export default function DashboardPage() {
           </div>
           {(() => {
             const max = Math.max(...chartData.map(d => d.tonnes))
-            const BAR_COLORS = ['#7B2820','#C8941A','#7B2820','#C8941A','#7B2820','#C8941A','#7B2820','#C8941A']
+            const BAR_COLORS = ['var(--accent)','var(--accent-2)','var(--accent)','var(--accent-2)','var(--accent)','var(--accent-2)','var(--accent)','var(--accent-2)']
             return (
               <div className="space-y-3">
                 {chartData.map((d, i) => (
@@ -404,7 +404,7 @@ export default function DashboardPage() {
             {selectedTransporteur && (() => {
               const t = transporteurs.find((t: any) => t.id === selectedTransporteur)
               return t?.telephone ? (
-                <a href={`tel:${t.telephone}`} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: '#C8941A' }}>
+                <a href={`tel:${t.telephone}`} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: 'var(--accent-2)' }}>
                   📞 {t.telephone}
                 </a>
               ) : null
@@ -606,7 +606,7 @@ export default function DashboardPage() {
                   <td className="table-cell text-sm">{c.fournisseur?.nom ?? '—'}</td>
                   <td className="table-cell text-sm text-gray-500">{formatTonnes(c.quantite_totale)}</td>
                   <td className="table-cell">
-                    <span className="font-bold text-base" style={{ color: '#2a5570' }}>{formatTonnes(c.disponible)}</span>
+                    <span className="font-bold text-base" style={{ color: '#244A62' }}>{formatTonnes(c.disponible)}</span>
                   </td>
                 </tr>
               ))}
@@ -720,10 +720,10 @@ export default function DashboardPage() {
 
 // Couleurs de sections aux couleurs Valcausse
 const SECTION_COLORS = {
-  orange: { bg: '#C8941A', light: '#fff8f0', border: '#f5d08c' },
-  red:    { bg: '#dc2626', light: '#fef2f2', border: '#fecaca' },
-  blue:   { bg: '#448ab5', light: '#eff6fb', border: '#a8d2e8' },
-  brun:   { bg: '#7B2820', light: '#fdf5f3', border: '#e4b5ad' },
+  orange: { bg: 'var(--accent-2)', light: '#fff8f0', border: '#f5d08c' },
+  red:    { bg: '#A8281E', light: '#fef2f2', border: '#fecaca' },
+  blue:   { bg: '#2D5B78', light: '#eff6fb', border: '#a8d2e8' },
+  brun:   { bg: 'var(--accent)', light: 'var(--accent-soft)', border: 'rgb(var(--accent-rgb) / 0.3)' },
 }
 
 function Section({ icon, title, count, color, subtitle, children, collapsible, defaultCollapsed }: {
@@ -763,13 +763,13 @@ function Section({ icon, title, count, color, subtitle, children, collapsible, d
               </span>
             )}
           </div>
-          {subtitle && <p className="text-xs mt-0.5" style={{ color: '#7B2820', opacity: 0.7 }}>{subtitle}</p>}
+          {subtitle && <p className="text-xs mt-0.5" style={{ color: 'var(--accent)', opacity: 0.7 }}>{subtitle}</p>}
         </div>
         {collapsible && (
           <ChevronDown
             size={18}
             className="flex-shrink-0 transition-transform"
-            style={{ color: '#7B2820', transform: collapsed ? 'rotate(-90deg)' : 'rotate(0deg)' }}
+            style={{ color: 'var(--accent)', transform: collapsed ? 'rotate(-90deg)' : 'rotate(0deg)' }}
           />
         )}
       </div>
@@ -785,8 +785,8 @@ function EmptyState({ text }: { text: string }) {
 }
 
 const PRIORITE_CONFIG = {
-  haute:   { label: '🔴 Haute',   bg: '#fef2f2', border: '#fecaca', dot: '#dc2626' },
-  normale: { label: '🟡 Normale', bg: '#fffbeb', border: '#fde68a', dot: '#d97706' },
+  haute:   { label: '🔴 Haute',   bg: '#fef2f2', border: '#fecaca', dot: '#A8281E' },
+  normale: { label: '🟡 Normale', bg: '#fffbeb', border: '#fde68a', dot: '#A86F10' },
   basse:   { label: '🔵 Basse',   bg: '#eff6fb', border: '#bfdbfe', dot: '#3b82f6' },
 }
 
@@ -838,13 +838,13 @@ function BlocNotes() {
 
   return (
     <div className="card-section overflow-hidden">
-      <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-3" style={{ backgroundColor: '#fdf5f3' }}>
-        <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white flex-shrink-0" style={{ backgroundColor: '#7B2820' }}>
+      <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-3" style={{ backgroundColor: 'var(--accent-soft)' }}>
+        <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white flex-shrink-0" style={{ backgroundColor: 'var(--accent)' }}>
           <CheckSquare size={18} />
         </div>
         <div>
           <h2 className="font-bold" style={{ color: '#3a1e1a' }}>Notes & rappels</h2>
-          <p className="text-xs" style={{ color: '#7B2820', opacity: 0.7 }}>Mémos, choses importantes, rappels personnels</p>
+          <p className="text-xs" style={{ color: 'var(--accent)', opacity: 0.7 }}>Mémos, choses importantes, rappels personnels</p>
         </div>
       </div>
       <div className="p-4 space-y-3">
@@ -869,7 +869,7 @@ function BlocNotes() {
           />
           <button onClick={ajouter} disabled={!nouveau.trim() || saving}
             className="px-3 py-2 rounded-lg text-white text-sm font-medium disabled:opacity-40 flex items-center gap-1"
-            style={{ backgroundColor: '#7B2820' }}>
+            style={{ backgroundColor: 'var(--accent)' }}>
             <Plus size={15} /> Ajouter
           </button>
         </div>

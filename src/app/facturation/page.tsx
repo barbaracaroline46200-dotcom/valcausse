@@ -157,11 +157,11 @@ export default function FacturationPage() {
   return (
     <div className="space-y-6 pb-10">
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#448ab5' }}>
+        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#2D5B78' }}>
           <Receipt size={22} />
           Facturation en attente
           {total > 0 && (
-            <span className="ml-2 min-w-[24px] h-6 px-2 rounded-full text-white text-sm font-bold flex items-center justify-center" style={{ backgroundColor: '#448ab5' }}>
+            <span className="ml-2 min-w-[24px] h-6 px-2 rounded-full text-white text-sm font-bold flex items-center justify-center" style={{ backgroundColor: '#2D5B78' }}>
               {total}
             </span>
           )}
@@ -172,9 +172,9 @@ export default function FacturationPage() {
       {/* Onglets principaux */}
       <div className="flex gap-1 border-b border-gray-200">
         {([
-          { key: 'transport',   label: 'Transport',   count: transportEnAttente.length,  color: '#d97706' },
-          { key: 'fournisseur', label: 'Fournisseur', count: fournisseurEnAttente.length, color: '#7B2820' },
-          { key: 'client',      label: 'Client',      count: aVerifierClient.length + aFacturerClient.length, color: '#448ab5' },
+          { key: 'transport',   label: 'Transport',   count: transportEnAttente.length,  color: '#A86F10' },
+          { key: 'fournisseur', label: 'Fournisseur', count: fournisseurEnAttente.length, color: 'var(--accent)' },
+          { key: 'client',      label: 'Client',      count: aVerifierClient.length + aFacturerClient.length, color: '#2D5B78' },
         ] as const).map(tab => (
           <button
             key={tab.key}
@@ -257,7 +257,7 @@ export default function FacturationPage() {
                       setFactureTransportGroupeModal(selections)
                     }}
                     className="ml-auto px-4 py-1.5 rounded-lg text-white text-sm font-semibold"
-                    style={{ backgroundColor: '#d97706' }}
+                    style={{ backgroundColor: '#A86F10' }}
                   >
                     Créer la facture ({selectionTransport.size})
                   </button>
@@ -405,7 +405,7 @@ export default function FacturationPage() {
                       setFactureFournisseurGroupeModal(livs)
                     }}
                     className="ml-auto px-4 py-1.5 rounded-lg text-white text-sm font-semibold"
-                    style={{ backgroundColor: '#7B2820' }}
+                    style={{ backgroundColor: 'var(--accent)' }}
                   >
                     Créer la facture ({selectionFournisseur.size})
                   </button>
@@ -441,7 +441,7 @@ export default function FacturationPage() {
                           >
                             <td className="table-cell text-center">
                               {checked
-                                ? <CheckSquare size={16} className="mx-auto" style={{ color: '#7B2820' }} />
+                                ? <CheckSquare size={16} className="mx-auto" style={{ color: 'var(--accent)' }} />
                                 : <Square size={16} className="text-gray-300 mx-auto" />}
                             </td>
                             <td className="table-cell text-sm">{formatDate(l.date_reelle)}</td>
@@ -506,7 +506,7 @@ export default function FacturationPage() {
             >
               Saisir N° facture
               {aFacturerClient.length > 0 && (
-                <span className="min-w-[20px] h-5 px-1.5 rounded-full text-white text-xs font-bold flex items-center justify-center" style={{ backgroundColor: '#448ab5' }}>
+                <span className="min-w-[20px] h-5 px-1.5 rounded-full text-white text-xs font-bold flex items-center justify-center" style={{ backgroundColor: '#2D5B78' }}>
                   {aFacturerClient.length}
                 </span>
               )}
@@ -595,7 +595,7 @@ export default function FacturationPage() {
                   <button
                     onClick={ouvrirSaisieClient}
                     className="flex-shrink-0 px-4 py-1.5 rounded-lg text-white text-sm font-semibold transition-colors"
-                    style={{ backgroundColor: '#448ab5' }}
+                    style={{ backgroundColor: '#2D5B78' }}
                   >
                     Saisir la facture ({selectionSaisie.size})
                   </button>

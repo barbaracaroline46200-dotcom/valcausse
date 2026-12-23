@@ -77,8 +77,8 @@ export default function CalendrierContrat({ livraisons, produitNom }: Props) {
   return (
     <div className="rounded-xl border border-gray-100 overflow-hidden">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between" style={{ backgroundColor: '#fdf5f3' }}>
-        <span className="font-bold text-sm capitalize" style={{ color: '#7B2820' }}>
+      <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between" style={{ backgroundColor: 'var(--accent-soft)' }}>
+        <span className="font-bold text-sm capitalize" style={{ color: 'var(--accent)' }}>
           {MOIS_NOMS[mois]} {annee}
         </span>
         <div className="flex items-center gap-1.5">
@@ -142,7 +142,7 @@ export default function CalendrierContrat({ livraisons, produitNom }: Props) {
                         key={l.id}
                         className="rounded text-xs px-1 py-0.5 font-medium truncate"
                         style={isReal
-                          ? { backgroundColor: '#dcfce7', color: '#15803d' }
+                          ? { backgroundColor: '#E8F1EA', color: '#2F6B3E' }
                           : { backgroundColor: '#fef3c7', color: '#92400e' }
                         }
                         title={`${isReal ? 'Réalisée' : 'Planifiée'} · ${qte ?? '?'} t`}
@@ -160,11 +160,11 @@ export default function CalendrierContrat({ livraisons, produitNom }: Props) {
         {/* Légende */}
         <div className="flex gap-4 mt-2">
           <div className="flex items-center gap-1 text-xs text-gray-400">
-            <span className="w-3 h-3 rounded inline-block" style={{ backgroundColor: '#dcfce7', border: '1px solid #16a34a' }} />
+            <span className="w-3 h-3 rounded inline-block" style={{ backgroundColor: '#E8F1EA', border: '1px solid #2F6B3E' }} />
             Réalisée
           </div>
           <div className="flex items-center gap-1 text-xs text-gray-400">
-            <span className="w-3 h-3 rounded inline-block" style={{ backgroundColor: '#fef3c7', border: '1px solid #d97706' }} />
+            <span className="w-3 h-3 rounded inline-block" style={{ backgroundColor: '#fef3c7', border: '1px solid #A86F10' }} />
             Planifiée
           </div>
         </div>

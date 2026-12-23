@@ -4,8 +4,8 @@ import { CalendarDays, Plus, Trash2, CheckCircle2, Circle, ChevronLeft, ChevronR
 import { useAdmin } from '@/components/ui/AdminProvider'
 import { useRouter } from 'next/navigation'
 
-const BRUN = '#7B2820'
-const OR = '#C8941A'
+const BRUN = 'var(--accent)'
+const OR = 'var(--accent-2)'
 
 function todayStr() {
   const d = new Date()
@@ -196,11 +196,11 @@ export default function AgendaPage() {
                   onClick={() => setSelectedDay(dateStr)}
                   className="relative flex flex-col items-center justify-center h-10 rounded-lg text-sm font-medium transition-all"
                   style={{
-                    backgroundColor: isSelected ? BRUN : isToday ? '#fdf5f3' : undefined,
-                    color: isSelected ? 'white' : isToday ? BRUN : '#374151',
+                    backgroundColor: isSelected ? BRUN : isToday ? 'var(--accent-soft)' : undefined,
+                    color: isSelected ? 'white' : isToday ? BRUN : '#44403C',
                   }}
                   onMouseEnter={e => { if (!isSelected) (e.currentTarget as HTMLElement).style.backgroundColor = '#f9fafb' }}
-                  onMouseLeave={e => { if (!isSelected && !isToday) (e.currentTarget as HTMLElement).style.backgroundColor = ''; if (!isSelected && isToday) (e.currentTarget as HTMLElement).style.backgroundColor = '#fdf5f3' }}
+                  onMouseLeave={e => { if (!isSelected && !isToday) (e.currentTarget as HTMLElement).style.backgroundColor = ''; if (!isSelected && isToday) (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--accent-soft)' }}
                 >
                   {day}
                   {hasAny && (

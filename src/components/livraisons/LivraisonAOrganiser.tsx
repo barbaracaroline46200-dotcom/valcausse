@@ -121,7 +121,7 @@ export default function LivraisonAOrganiser({ livraison: l, moisCourant, moisSui
           <span className="font-semibold text-gray-800">{produitNom}</span>
           <span className="text-gray-500 text-sm">{origineLabel}</span>
           <span className="text-gray-400">·</span>
-          <span className="text-sm font-medium" style={{ color: '#7B2820' }}>{formatTonnes(l.quantite_prevue)}</span>
+          <span className="text-sm font-medium" style={{ color: 'var(--accent)' }}>{formatTonnes(l.quantite_prevue)}</span>
           <span className="text-gray-400">·</span>
           <span className="text-sm text-gray-600">{[agriDest?.civilite, agriDest?.nom].filter(Boolean).join(' ') || '—'}</span>
           <span className="text-gray-400">·</span>
@@ -225,7 +225,7 @@ export default function LivraisonAOrganiser({ livraison: l, moisCourant, moisSui
                 target="_blank" rel="noopener noreferrer"
                 onClick={() => { if (!pdf) { setPdf(true); patch({ pdf_envoye: true }) } }}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-white text-xs font-medium"
-                style={{ backgroundColor: pdf ? '#16a34a' : '#7B2820' }}>
+                style={{ backgroundColor: pdf ? '#2F6B3E' : 'var(--accent)' }}>
                 {pdf ? '✓ PDF envoyé' : '📥 Télécharger PDF'}
               </a>
               <label className="flex items-center gap-2 cursor-pointer mt-1" onClick={e => e.stopPropagation()}>

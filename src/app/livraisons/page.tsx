@@ -45,7 +45,7 @@ function MultiSelect({
         onClick={() => setOpen(v => !v)}
         className={`input text-sm py-1.5 flex items-center gap-1 min-w-[11rem] justify-between ${selected.length > 0 ? 'border-orange-400 bg-orange-50' : ''}`}
       >
-        <span className="truncate text-left flex-1" style={{ color: selected.length > 0 ? '#c2410c' : undefined }}>
+        <span className="truncate text-left flex-1" style={{ color: selected.length > 0 ? '#A8571A' : undefined }}>
           {label2}
         </span>
         {selected.length > 0
@@ -201,11 +201,11 @@ export default function LivraisonsPage() {
     <div className="space-y-6 pb-10">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#7B2820' }}>
+          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
             <Truck size={22} />
             Livraisons à organiser
             {planifiees.length > 0 && (
-              <span className="ml-2 min-w-[24px] h-6 px-2 rounded-full text-white text-sm font-bold flex items-center justify-center" style={{ backgroundColor: '#7B2820' }}>
+              <span className="ml-2 min-w-[24px] h-6 px-2 rounded-full text-white text-sm font-bold flex items-center justify-center" style={{ backgroundColor: 'var(--accent)' }}>
                 {hasFiltres ? `${filtrees.length}/${planifiees.length}` : planifiees.length}
               </span>
             )}
@@ -233,7 +233,7 @@ export default function LivraisonsPage() {
       </div>
 
       {selectedIds.length > 0 && (
-        <div className="sticky top-2 z-40 flex items-center justify-between gap-3 px-4 py-3 rounded-xl shadow-lg flex-wrap" style={{ backgroundColor: '#7B2820' }}>
+        <div className="sticky top-2 z-40 flex items-center justify-between gap-3 px-4 py-3 rounded-xl shadow-lg flex-wrap" style={{ backgroundColor: 'var(--accent)' }}>
           <span className="text-white text-sm font-medium">
             {selectedIds.length} livraison{selectedIds.length > 1 ? 's' : ''} sélectionnée{selectedIds.length > 1 ? 's' : ''} — soit {totalSelection.toLocaleString('fr-FR')} tonnes
           </span>
@@ -247,7 +247,7 @@ export default function LivraisonsPage() {
             <button
               onClick={envoyerPdfGroupe}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-white"
-              style={{ color: '#7B2820' }}
+              style={{ color: 'var(--accent)' }}
             >
               <FileText size={15} /> Télécharger le PDF groupé
             </button>

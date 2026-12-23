@@ -918,7 +918,7 @@ function AffecterVenteMasseModal({ contrat, livraisonsNonAffectees, onClose, onS
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6 space-y-4">
-        <h2 className="text-lg font-bold" style={{ color: '#7B2820' }}>Affecter toutes les livraisons non affectées</h2>
+        <h2 className="text-lg font-bold" style={{ color: 'var(--accent)' }}>Affecter toutes les livraisons non affectées</h2>
         <div className="bg-orange-50 border border-orange-100 rounded-lg px-4 py-2 text-sm text-orange-700">
           {livraisonsNonAffectees.length} livraison{livraisonsNonAffectees.length > 1 ? 's' : ''} non affectée{livraisonsNonAffectees.length > 1 ? 's' : ''} seront liées au contrat de vente sélectionné.
         </div>

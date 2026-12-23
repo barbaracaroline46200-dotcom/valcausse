@@ -34,8 +34,8 @@ export default function RecherchePage() {
   return (
     <div className="space-y-6 pb-10 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#7B2820' }}>
-          <Search size={24} style={{ color: '#C8941A' }} />
+        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
+          <Search size={24} style={{ color: 'var(--accent-2)' }} />
           Recherche globale
         </h1>
         <p className="text-gray-500 text-sm mt-0.5">Contrats, pièces, noms, villes… ou un poids en tonnes (ex&nbsp;: 27.92)</p>

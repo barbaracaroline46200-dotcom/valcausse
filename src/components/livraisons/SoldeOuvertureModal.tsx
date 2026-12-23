@@ -55,7 +55,7 @@ export default function SoldeOuvertureModal({ contratId, contratNumero, quantite
 
         {/* Header */}
         <div className="px-6 py-5 border-b border-gray-100 flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: '#fff3d0' }}>
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: '#FBF1DC' }}>
             <PackageOpen size={20} style={{ color: '#a37514' }} />
           </div>
           <div>
@@ -123,7 +123,7 @@ export default function SoldeOuvertureModal({ contratId, contratNumero, quantite
           {error && <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</p>}
 
           {/* Actions */}
-          <div className="flex gap-3 pt-1">
+          <div className="modal-footer flex gap-3 pt-1">
             <button type="button" onClick={onClose} className="btn-secondary flex-1">Annuler</button>
             <button type="submit" disabled={saving || !tonnage} className="btn-primary flex-1 disabled:opacity-50">
               {saving ? <Loader2 size={15} className="animate-spin" /> : <PackageOpen size={15} />}

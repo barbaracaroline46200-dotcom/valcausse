@@ -98,7 +98,7 @@ export default function CmrPage() {
     <div className="space-y-6 pb-10">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#dc2626' }}>
+          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#A8281E' }}>
             <FileWarning size={22} />
             CMR en attente
             {cmr.length > 0 && (
@@ -114,9 +114,9 @@ export default function CmrPage() {
       {/* Onglets */}
       <div className="flex gap-1 border-b border-gray-200">
         {([
-          { key: 'normal',      label: 'Livraisons',        count: cmrNormal.length,    color: '#dc2626', desc: 'CMR manquant' },
-          { key: 'negoce_silo', label: 'Silo Négoce',       count: cmrNegoSilo.length,  color: '#7B2820', desc: 'BA manquant' },
-          { key: 'appro_gare',  label: 'Silo gare Appro',   count: cmrApproGare.length, color: '#d97706', desc: 'CMR manquant' },
+          { key: 'normal',      label: 'Livraisons',        count: cmrNormal.length,    color: '#A8281E', desc: 'CMR manquant' },
+          { key: 'negoce_silo', label: 'Silo Négoce',       count: cmrNegoSilo.length,  color: 'var(--accent)', desc: 'BA manquant' },
+          { key: 'appro_gare',  label: 'Silo gare Appro',   count: cmrApproGare.length, color: '#A86F10', desc: 'CMR manquant' },
         ] as const).map(tab => (
           <button
             key={tab.key}

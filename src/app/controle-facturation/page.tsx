@@ -8,10 +8,10 @@ import {
 } from '@/lib/controle-facturation'
 import { formatDate, formatTonnes, formatEuros } from '@/lib/annee-agricole'
 
-const ROUGE = '#dc2626'
-const AMBRE = '#d97706'
-const GRIS = '#9ca3af'
-const VERT = '#16a34a'
+const ROUGE = '#A8281E'
+const AMBRE = '#A86F10'
+const GRIS = '#A39B92'
+const VERT = '#2F6B3E'
 
 function statutInfo(key: StatutFacturation) {
   return STATUTS.find(s => s.key === key) ?? STATUTS[0]

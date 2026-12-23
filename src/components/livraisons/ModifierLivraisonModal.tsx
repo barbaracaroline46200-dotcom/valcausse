@@ -192,7 +192,7 @@ export default function ModifierLivraisonModal({ livraison, contrat, onClose, on
             placeholder="Ex : vérifier le poids à réception" />
         </div>
         {error && <p className="text-red-600 text-sm">{error}</p>}
-        <div className="flex justify-end gap-3">
+        <div className="modal-footer flex justify-end gap-3">
           <button type="button" onClick={onClose} className="btn-secondary">Annuler</button>
           <button type="submit" disabled={saving} className="btn-primary">
             {saving ? 'Enregistrement...' : 'Enregistrer les modifications'}

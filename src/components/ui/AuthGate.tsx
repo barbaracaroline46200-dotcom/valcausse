@@ -15,10 +15,10 @@ function LoadingScreen() {
          style={{ background: 'linear-gradient(135deg, #fdf5f3 0%, #f5f0e8 100%)' }}>
       <div className="text-center">
         <div className="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-md"
-             style={{ backgroundColor: '#7B2820' }}>
+             style={{ backgroundColor: 'var(--accent)' }}>
           <Loader2 size={24} className="text-white animate-spin" />
         </div>
-        <p className="text-sm font-medium" style={{ color: '#7B2820' }}>Valcausse</p>
+        <p className="text-sm font-medium" style={{ color: 'var(--accent)' }}>Valcausse</p>
         <p className="text-xs text-gray-400 mt-0.5">Chargement...</p>
       </div>
     </div>

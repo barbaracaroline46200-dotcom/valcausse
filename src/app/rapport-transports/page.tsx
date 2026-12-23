@@ -8,7 +8,7 @@ import {
   type TriChamp, type Ordre, type FiltresRapport, type NiveauLivraison,
 } from '@/lib/rapport-transports'
 
-const BRUN = '#7B2820'
+const BRUN = 'var(--accent)'
 
 function niveauInfo(key: NiveauLivraison) {
   return NIVEAUX.find(n => n.key === key) ?? NIVEAUX[0]
@@ -78,7 +78,7 @@ function MultiSelect({
         onClick={() => setOpen(v => !v)}
         className={`input text-sm py-1.5 flex items-center gap-1 w-44 justify-between ${selected.length > 0 ? 'border-orange-400 bg-orange-50' : ''}`}
       >
-        <span className="truncate text-left flex-1" style={{ color: selected.length > 0 ? '#c2410c' : undefined }}>
+        <span className="truncate text-left flex-1" style={{ color: selected.length > 0 ? '#A8571A' : undefined }}>
           {label2}
         </span>
         {selected.length > 0
@@ -325,7 +325,7 @@ function SectionRealisees({ rows, tri, ordre, onSort }: { rows: any[]; tri: TriC
       ) : (
         <div className="overflow-auto">
           <table className="w-full text-xs table-fixed">
-            <thead style={{ backgroundColor: '#fdf5f3' }}>
+            <thead style={{ backgroundColor: 'var(--accent-soft)' }}>
               <tr>
                 <ThSort label="Date" field="date" tri={tri} ordre={ordre} onSort={onSort} className="w-24" />
                 <Th className="w-28">Produit</Th>
@@ -382,7 +382,7 @@ function SectionPlanifiees({ rows, tri, ordre, onSort }: { rows: any[]; tri: Tri
       ) : (
         <div className="overflow-auto">
           <table className="w-full text-xs table-fixed">
-            <thead style={{ backgroundColor: '#fff3d0' }}>
+            <thead style={{ backgroundColor: '#FBF1DC' }}>
               <tr>
                 <ThSort label="Date confirmée" field="date" tri={tri} ordre={ordre} onSort={onSort} className="w-28" />
                 <Th className="w-28">Produit</Th>

@@ -62,7 +62,7 @@ export default function VenteDetailPage() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-2xl font-bold" style={{ color: '#7B2820' }}>{vente.numero_contrat}</h1>
+              <h1 className="text-2xl font-bold" style={{ color: 'var(--accent)' }}>{vente.numero_contrat}</h1>
               <BadgeStatut statut={vente.statut} />
               <BadgeAnnee dateStr={vente.date_debut} />
             </div>
@@ -125,7 +125,7 @@ export default function VenteDetailPage() {
 
       {/* Avancement */}
       <div className="card space-y-4">
-        <h2 className="font-bold text-sm" style={{ color: '#7B2820' }}>Avancement</h2>
+        <h2 className="font-bold text-sm" style={{ color: 'var(--accent)' }}>Avancement</h2>
         <div className="text-center">
           <div className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">Contrat total</div>
           <div className="text-3xl font-extrabold text-gray-900">{formatTonnes(vente.quantite)}</div>
@@ -141,7 +141,7 @@ export default function VenteDetailPage() {
       {/* Contrats d'achat liés */}
       <div className="card">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-bold text-sm" style={{ color: '#7B2820' }}>Contrat(s) d'achat lié(s)</h2>
+          <h2 className="font-bold text-sm" style={{ color: 'var(--accent)' }}>Contrat(s) d'achat lié(s)</h2>
           {isAdmin && (
             <button onClick={() => setShowRelierContrat(true)} className="btn-secondary text-xs">
               <Link2 size={13} /> Lier un contrat d'achat
@@ -194,7 +194,7 @@ export default function VenteDetailPage() {
       {/* Avancement livraisons */}
       <div className="card">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-bold text-sm" style={{ color: '#7B2820' }}>Livraisons</h2>
+          <h2 className="font-bold text-sm" style={{ color: 'var(--accent)' }}>Livraisons</h2>
           <div className="flex items-center gap-4">
             {isAdmin && liens.length === 0 && (
               <button onClick={() => setShowAjoutLiv(true)} className="btn-primary text-xs">

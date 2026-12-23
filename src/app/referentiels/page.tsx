@@ -132,8 +132,8 @@ export default function ReferentielsPage() {
   return (
     <div className="space-y-6 pb-10">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#7B2820' }}>
-          <BookOpen size={24} style={{ color: '#C8941A' }} />
+        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
+          <BookOpen size={24} style={{ color: 'var(--accent-2)' }} />
           Référentiels
         </h1>
         <button onClick={() => setShowAdd(true)} className="btn-primary">

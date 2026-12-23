@@ -123,15 +123,15 @@ export default function ArchivesPage() {
   return (
     <div className="space-y-6 pb-10">
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#7B2820' }}>
-          <Archive size={22} style={{ color: '#C8941A' }} />
+        <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
+          <Archive size={22} style={{ color: 'var(--accent-2)' }} />
           Archives
         </h1>
         <p className="text-gray-500 text-sm mt-0.5">Contrats clos et annulés — lecture seule</p>
       </div>
 
       {q && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm" style={{ backgroundColor: '#fdf5f3', color: '#7B2820' }}>
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}>
           <span>🔍 Recherche : <strong>« {q} »</strong></span>
           <a href="/archives" className="ml-auto text-xs underline opacity-60 hover:opacity-100">Effacer</a>
         </div>
