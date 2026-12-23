@@ -2,7 +2,7 @@
 import { PageSkeleton } from '@/components/ui/Skeleton'
 import { useEffect, useState, useMemo } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Plus, Loader2, FileText, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
+import { Plus, ChevronUp, ChevronDown, ChevronsUpDown, List, LayoutGrid, Archive, Check, Search } from 'lucide-react'
 import { BadgeFamille, BadgeStatut } from '@/components/ui/Badge'
 import FilterBar from '@/components/ui/FilterBar'
 import ProgressBar from '@/components/ui/ProgressBar'
@@ -13,6 +13,8 @@ import NouveauContratModal from '@/components/contrats/NouveauContratModal'
 import { useAdmin } from '@/components/ui/AdminProvider'
 import { useSortable } from '@/lib/useSortable'
 import AlerteNote from '@/components/ui/AlerteNote'
+import { couleurCereale, libelleCourtProduit } from '@/lib/theme'
+import { cn } from '@/lib/utils'
 
 function SortHeader({ label, col, sortKey, sortDir, onToggle, className }: {
   label: string; col: string; sortKey: string; sortDir: 'asc'|'desc'; onToggle: (k: any) => void; className?: string
@@ -20,10 +22,10 @@ function SortHeader({ label, col, sortKey, sortDir, onToggle, className }: {
   const active = sortKey === col
   return (
     <th
-      className={`table-header cursor-pointer select-none hover:text-gray-700 ${className ?? ''}`}
+      className={`table-header cursor-pointer select-none hover:text-gray-900 ${active ? 'text-gray-900' : ''} ${className ?? ''}`}
       onClick={() => onToggle(col)}
     >
-      <span className="inline-flex items-center gap-1">
+      <span className={`inline-flex items-center gap-1 ${className?.includes('text-right') ? 'flex-row-reverse' : ''}`}>
         {label}
         {active
           ? sortDir === 'asc' ? <ChevronUp size={13} /> : <ChevronDown size={13} />
@@ -55,6 +57,15 @@ export default function ContratsPage() {
   const [agriculteurs, setAgriculteurs] = useState<any[]>([])
   const [courtiers, setCourtiers] = useState<any[]>([])
   const [aArchiver, setAArchiver] = useState<any[]>([])
+  const [vue, setVueState] = useState<'liste' | 'cartes'>('liste')
+  useEffect(() => {
+    const v = localStorage.getItem('valcausse_vue_contrats')
+    if (v === 'cartes' || v === 'liste') setVueState(v)
+  }, [])
+  function setVue(v: 'liste' | 'cartes') {
+    setVueState(v)
+    try { localStorage.setItem('valcausse_vue_contrats', v) } catch {}
+  }
 
   useEffect(() => {
     Promise.all([
@@ -90,37 +101,56 @@ export default function ContratsPage() {
     setAArchiver(prev => prev.filter(c => c.id !== id))
   }
 
+  // Filtre commun ; sansProduit = pour compter les contrats de chaque onglet céréale
+  function passeFiltres(c: any, sansProduit = false): boolean {
+    if (c.statut === 'clos' || c.statut === 'annule') return false
+    if (filtFamille && c.famille !== filtFamille) return false
+    if (filtStatut === 'alerte') {
+      // En alerte = en cours + date fin dans 30j ou dépassée + reliquat > 0
+      const dans30j = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+      const rel = c.gere_par_silo ? 0 : (c.quantite_totale ?? 0) - (c.livraisons ?? []).filter((l: any) => l.type === 'realisee').reduce((s: number, l: any) => s + (l.quantite_reelle ?? 0), 0)
+      if (c.statut !== 'en_cours' || !c.date_fin || new Date(c.date_fin) > dans30j || rel <= 0) return false
+    } else if (filtStatut && c.statut !== filtStatut) return false
+    if (!sansProduit && filtProduit && c.produit_id !== filtProduit) return false
+    if (filtFournisseur && c.fournisseur_id !== filtFournisseur) return false
+    if (filtTransporteur && c.transporteur_id !== filtTransporteur) return false
+    if (filtAgriculteur) {
+      const agriIds = (c.contrats_vente ?? []).map((cv: any) => cv.agriculteur_id)
+      if (!agriIds.includes(filtAgriculteur)) return false
+    }
+    if (filtCourtier && c.courtier_id !== filtCourtier) return false
+    if (q) {
+      const haystack = [
+        c.numero_contrat,
+        c.fournisseur?.nom,
+        c.produit?.nom,
+        c.famille,
+        ...(c.contrats_vente ?? []).map((cv: any) => cv.agriculteur?.nom),
+      ].filter(Boolean).join(' ').toLowerCase()
+      if (!haystack.includes(q)) return false
+    }
+    return true
+  }
+
+  // Onglets céréales : un par produit présent, « Tous » d'abord
+  const onglets = useMemo(() => {
+    const m = new Map<string, { id: string; nom: string; n: number }>()
+    let tous = 0
+    for (const c of contrats) {
+      if (!passeFiltres(c, true)) continue
+      tous++
+      const id = c.produit_id ?? ''
+      const nom = c.produit?.nom ?? 'Sans produit'
+      const o = m.get(id) ?? { id, nom, n: 0 }
+      o.n++
+      m.set(id, o)
+    }
+    return { tous, liste: Array.from(m.values()).sort((x, y) => y.n - x.n || x.nom.localeCompare(y.nom, 'fr')) }
+  }, [contrats, filtFamille, filtStatut, filtFournisseur, filtTransporteur, filtAgriculteur, filtCourtier, q])
+
   const filtered = useMemo(() => {
     const base = contrats
-      .filter(c => {
-        if (c.statut === 'clos' || c.statut === 'annule') return false
-        if (filtFamille && c.famille !== filtFamille) return false
-        if (filtStatut === 'alerte') {
-          // En alerte = en cours + date fin dans 30j ou dépassée + reliquat > 0
-          const dans30j = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-          const rel = c.gere_par_silo ? 0 : (c.quantite_totale ?? 0) - (c.livraisons ?? []).filter((l: any) => l.type === 'realisee').reduce((s: number, l: any) => s + (l.quantite_reelle ?? 0), 0)
-          if (c.statut !== 'en_cours' || !c.date_fin || new Date(c.date_fin) > dans30j || rel <= 0) return false
-        } else if (filtStatut && c.statut !== filtStatut) return false
-        if (filtProduit && c.produit_id !== filtProduit) return false
-        if (filtFournisseur && c.fournisseur_id !== filtFournisseur) return false
-        if (filtTransporteur && c.transporteur_id !== filtTransporteur) return false
-        if (filtAgriculteur) {
-          const agriIds = (c.contrats_vente ?? []).map((cv: any) => cv.agriculteur_id)
-          if (!agriIds.includes(filtAgriculteur)) return false
-        }
-        if (filtCourtier && c.courtier_id !== filtCourtier) return false
-        if (q) {
-          const haystack = [
-            c.numero_contrat,
-            c.fournisseur?.nom,
-            c.produit?.nom,
-            c.famille,
-            ...(c.contrats_vente ?? []).map((cv: any) => cv.agriculteur?.nom),
-          ].filter(Boolean).join(' ').toLowerCase()
-          if (!haystack.includes(q)) return false
-        }
-        return true
-      })
+      .filter(c => passeFiltres(c))
       .map(c => {
         // Calcul marge théorique €/t
         const ventes = c.contrats_vente ?? []
@@ -162,7 +192,7 @@ export default function ContratsPage() {
 
   const filters = [
     { key: 'famille', label: 'Famille', options: [{ value: 'negoce', label: 'Négoce' }, { value: 'appro', label: 'Appro' }], value: filtFamille, onChange: setFiltFamille },
-    { key: 'statut', label: 'Statut', options: [{ value: 'en_cours', label: 'En cours' }, { value: 'clos', label: 'Clos' }, { value: 'alerte', label: '⚠️ En alerte' }], value: filtStatut, onChange: setFiltStatut },
+    { key: 'statut', label: 'Statut', options: [{ value: 'en_cours', label: 'En cours' }, { value: 'clos', label: 'Clos' }, { value: 'alerte', label: 'En alerte' }], value: filtStatut, onChange: setFiltStatut },
     { key: 'produit', label: 'Produit', options: produits.map(p => ({ value: p.id, label: p.nom })), value: filtProduit, onChange: setFiltProduit },
     { key: 'fournisseur', label: 'Fournisseur', options: fournisseurs.map(f => ({ value: f.id, label: f.nom })), value: filtFournisseur, onChange: setFiltFournisseur },
     { key: 'transporteur', label: 'Transporteur', options: transporteurs.map(t => ({ value: t.id, label: t.nom })), value: filtTransporteur, onChange: setFiltTransporteur },
@@ -176,17 +206,34 @@ export default function ContratsPage() {
 
   if (loading) return <PageSkeleton title={"Contrats d'achat"} />
 
+  // Colonnes de la vue cartes (façon tableau Asana)
+  const colonnes = [
+    { id: 'demarrer', titre: 'À démarrer',        chip: 'chip-neutral', items: [] as any[] },
+    { id: 'livraison', titre: 'En livraison',     chip: 'chip-info',    items: [] as any[] },
+    { id: 'depasse',  titre: 'Échéance dépassée', chip: 'chip-danger',  items: [] as any[] },
+    { id: 'livre',    titre: 'Livré, à clôturer', chip: 'chip-ok',      items: [] as any[] },
+  ]
+  if (vue === 'cartes') {
+    for (const c of filtered) {
+      const isSilo = !!c.gere_par_silo
+      const qte = c.quantite_totale ?? 0
+      const livre = isSilo ? 0 : quantiteLivree(c.livraisons ?? [])
+      const rel = isSilo ? 0 : reliquat(qte, c.livraisons ?? [])
+      const depasse = !isSilo && c.date_fin && new Date(c.date_fin) < new Date() && c.statut === 'en_cours' && rel > 0
+      const col = depasse ? 2 : isSilo ? 1 : rel <= 0 && qte > 0 ? 3 : livre > 0 ? 1 : 0
+      colonnes[col].items.push(c)
+    }
+  }
+  const colonnesVisibles = colonnes.filter(c => c.id !== 'livre' || c.items.length > 0)
+
   return (
-    <div className="space-y-6 pb-10">
-      <div className="flex items-center justify-between">
+    <div className="space-y-5 pb-10">
+      <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-            <FileText size={24} style={{ color: 'var(--accent-2)' }} />
-            Contrats d'achat
-          </h1>
-          <p className="text-gray-500 text-sm mt-0.5">
-            {filtered.length} contrat{filtered.length > 1 ? 's' : ''} en cours
-            <a href="/archives" className="ml-3 text-gray-400 hover:text-gray-600 underline text-xs">→ Voir les archives</a>
+          <h1 className="page-title">Contrats d&apos;achat</h1>
+          <p className="page-subtitle">
+            {filtered.length} contrat{filtered.length > 1 ? 's' : ''} en cours ·{' '}
+            <Link href="/archives" className="text-gray-500 hover:text-accent underline underline-offset-2">voir les archives</Link>
           </p>
         </div>
         {isAdmin && (
@@ -197,27 +244,22 @@ export default function ContratsPage() {
       </div>
 
       {aArchiver.length > 0 && (
-        <div className="rounded-xl border-2 border-amber-400 bg-amber-50 p-4 space-y-2">
-          <div className="flex items-center gap-2 font-semibold text-amber-800 text-sm">
-            <span className="text-lg">📁</span>
+        <div className="card-section border-amber-200 overflow-hidden">
+          <div className="flex items-center gap-2.5 px-5 py-3 bg-amber-50 border-b border-amber-200 text-sm font-semibold text-amber-800">
+            <Archive size={16} />
             {aArchiver.length === 1
               ? '1 contrat terminé — pensez à le ranger dans votre classeur'
               : `${aArchiver.length} contrats terminés — pensez à les ranger dans votre classeur`}
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="divide-y divide-gray-100">
             {aArchiver.map(c => (
-              <div key={c.id} className="flex items-center justify-between bg-white rounded-lg px-3 py-2 border border-amber-200">
-                <span className="text-sm font-medium text-gray-700">
-                  <span className="font-bold text-amber-900">{c.numero_contrat}</span>
-                  {c.produit?.nom && <span className="ml-2 text-gray-500">{c.produit.nom}</span>}
-                  {c.fournisseur?.nom && <span className="ml-2 text-gray-400">· {c.fournisseur.nom}</span>}
-                  <span className="ml-2 text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500">{c.statut === 'annule' ? 'Annulé' : 'Clos'}</span>
-                </span>
-                <button
-                  onClick={() => marquerClasse(c.id)}
-                  className="ml-4 text-xs font-semibold px-3 py-1.5 rounded-lg bg-green-600 text-white hover:bg-green-700 transition-colors flex items-center gap-1 shrink-0"
-                >
-                  ✓ Classé
+              <div key={c.id} className="flex items-center gap-3 px-5 py-2.5">
+                <span className="font-semibold text-gray-900 tabular-nums">{c.numero_contrat}</span>
+                {c.produit?.nom && <span className="text-[13px] text-gray-600">{c.produit.nom}</span>}
+                {c.fournisseur?.nom && <span className="text-[13px] text-gray-500">· {c.fournisseur.nom}</span>}
+                <span className="chip-neutral">{c.statut === 'annule' ? 'Annulé' : 'Clos'}</span>
+                <button onClick={() => marquerClasse(c.id)} className="btn-secondary btn-sm ml-auto">
+                  <Check size={14} className="text-green-600" /> Classé
                 </button>
               </div>
             ))}
@@ -225,39 +267,102 @@ export default function ContratsPage() {
         </div>
       )}
 
+      {/* Onglets par céréale — reliés au filtre « Produit » */}
+      <div role="tablist" aria-label="Céréales" className="flex items-end gap-1 overflow-x-auto border-b border-gray-200 -mb-1">
+        {[{ id: '', nom: 'Tous', n: onglets.tous }, ...onglets.liste].map(o => {
+          const actif = filtProduit === o.id
+          const col = o.id ? couleurCereale(o.nom) : null
+          return (
+            <button
+              key={o.id || 'tous'}
+              role="tab"
+              aria-selected={actif}
+              onClick={() => setFiltProduit(o.id)}
+              title={o.nom}
+              className={cn(
+                'relative flex items-center gap-2 h-10 px-3.5 rounded-t-lg text-sm whitespace-nowrap border border-b-0 transition-colors -mb-px',
+                actif ? 'bg-white border-gray-200 font-semibold text-gray-900' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-white/60'
+              )}
+              style={actif && col ? { boxShadow: `inset 0 3px 0 ${col.dot}` } : actif ? { boxShadow: 'inset 0 3px 0 var(--accent)' } : undefined}
+            >
+              {col && <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: col.dot }} />}
+              {o.id ? libelleCourtProduit(o.nom) : o.nom}
+              <span
+                className="min-w-[22px] h-5 px-1.5 rounded-full text-[11px] font-semibold flex items-center justify-center tabular-nums"
+                style={col ? { backgroundColor: col.bg, color: col.fg } : { backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+              >
+                {o.n}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
       {q && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}>
-          <span>🔍 Recherche : <strong>« {q} »</strong> — {filtered.length} résultat{filtered.length > 1 ? 's' : ''}</span>
-          <a href="/contrats" className="ml-auto text-xs underline opacity-60 hover:opacity-100">Effacer</a>
+        <div className="flex items-center gap-2 px-3 h-9 rounded-lg text-sm bg-accent-soft text-accent">
+          <Search size={14} />
+          <span>Recherche : <strong>« {q} »</strong> — {filtered.length} résultat{filtered.length > 1 ? 's' : ''}</span>
+          <Link href="/contrats" className="ml-auto text-xs underline underline-offset-2">Effacer</Link>
         </div>
       )}
-      <FilterBar filters={filters} onReset={resetFilters} />
+      <FilterBar
+        filters={filters}
+        onReset={resetFilters}
+        right={
+          <div role="group" aria-label="Affichage" className="inline-flex p-0.5 rounded-lg border border-gray-300 bg-white">
+            {([['liste', 'Liste', List], ['cartes', 'Cartes', LayoutGrid]] as const).map(([id, label, Icon]) => (
+              <button
+                key={id}
+                onClick={() => setVue(id)}
+                aria-pressed={vue === id}
+                className={cn('flex items-center gap-1.5 h-8 px-3 rounded-md text-[13px] font-medium transition-colors',
+                  vue === id ? 'bg-accent-soft text-accent font-semibold' : 'text-gray-600 hover:text-gray-900')}
+              >
+                <Icon size={14} /> {label}
+              </button>
+            ))}
+          </div>
+        }
+      />
 
+      {vue === 'cartes' ? (
+        <div className="grid gap-4 items-start" style={{ gridTemplateColumns: `repeat(${colonnesVisibles.length}, minmax(260px, 1fr))` }}>
+          {colonnesVisibles.map(col => (
+            <div key={col.id} className="rounded-xl bg-gray-100/70 p-2.5 space-y-2.5 min-w-0">
+              <div className="flex items-center gap-2 px-1.5 pt-1">
+                <h2 className="text-[13px] font-semibold text-gray-900">{col.titre}</h2>
+                <span className={cn(col.chip, 'tabular-nums')}>{col.items.length}</span>
+              </div>
+              {col.items.length === 0 && <p className="text-[13px] text-gray-500 px-1.5 py-4 text-center">Aucun contrat</p>}
+              {col.items.map((c: any) => <CarteContrat key={c.id} c={c} />)}
+            </div>
+          ))}
+        </div>
+      ) : (
       <div className="card-section overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50/50">
+            <thead>
               <tr>
-                <SortHeader label="N° Contrat"  col="numero_contrat"  sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
+                <SortHeader label="N° contrat"  col="numero_contrat"  sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
                 <SortHeader label="Famille"      col="famille"         sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
                 <SortHeader label="Produit"      col="produit_id"      sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
                 <SortHeader label="Fournisseur"  col="fournisseur_id"  sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
                 <th className="table-header">Transporteur</th>
                 <th className="table-header">Contrats de vente</th>
-                <SortHeader label="Total"        col="quantite_totale" sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
+                <SortHeader label="Total"        col="quantite_totale" sortKey={sortKey} sortDir={sortDir} onToggle={toggle} className="text-right" />
                 <th className="table-header">Livré</th>
-                <th className="table-header">Reliquat</th>
-                <th className="table-header">Non réservé</th>
-                <SortHeader label="Prix achat"   col="prix_achat"      sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
-                <SortHeader label="Marge est."   col="_marge"          sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
+                <th className="table-header text-right">Reliquat</th>
+                <th className="table-header text-right">Non réservé</th>
+                <SortHeader label="Prix achat"   col="prix_achat"      sortKey={sortKey} sortDir={sortDir} onToggle={toggle} className="text-right" />
+                <SortHeader label="Marge est."   col="_marge"          sortKey={sortKey} sortDir={sortDir} onToggle={toggle} className="text-right" />
                 <SortHeader label="Date fin"     col="date_fin"        sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
                 <th className="table-header">Statut</th>
-                <th className="table-header"></th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 && (
-                <tr><td colSpan={15} className="px-4 py-10 text-center text-gray-400">Aucun contrat trouvé</td></tr>
+                <tr><td colSpan={14} className="px-4 py-10 text-center text-gray-500">Aucun contrat trouvé</td></tr>
               )}
               {filtered.map(c => {
                 const isSilo = !!c.gere_par_silo
@@ -269,30 +374,33 @@ export default function ContratsPage() {
                 const nonReserve = Math.max(0, qte - totalVendu)
                 return (
                   <tr key={c.id} className="table-row">
-                    <td className="table-cell">
+                    <td className="table-cell whitespace-nowrap">
                       <Link href={`/contrats/${c.id}`} className="text-accent hover:underline font-semibold">
                         {c.numero_contrat}
                       </Link>
                       {c.note_alerte && <span className="ml-1.5"><AlerteNote note={c.note_alerte} /></span>}
-                      {isSilo && (
-                        <span className="ml-1.5 text-xs px-1.5 py-0.5 rounded-full font-semibold bg-blue-100 text-blue-700">🏗 Silo</span>
-                      )}
+                      {isSilo && <span className="chip-info ml-1.5">Silo</span>}
                     </td>
                     <td className="table-cell"><BadgeFamille famille={c.famille} /></td>
-                    <td className="table-cell font-medium">{c.produit?.nom ?? '—'}</td>
+                    <td className="table-cell">
+                      <span className="inline-flex items-center gap-2 font-medium whitespace-nowrap">
+                        <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: couleurCereale(c.produit?.nom).dot }} />
+                        {c.produit?.nom ?? '—'}
+                      </span>
+                    </td>
                     <td className="table-cell">{c.fournisseur?.nom ?? '—'}</td>
-                    <td className="table-cell text-sm text-gray-600">{c.transporteur?.nom ?? '—'}</td>
+                    <td className="table-cell text-gray-600">{c.transporteur?.nom ?? '—'}</td>
                     <td className="table-cell">
                       {(c.contrats_vente ?? []).length === 0
-                        ? <span className="text-xs text-gray-300">—</span>
+                        ? <span className="text-gray-400">—</span>
                         : (
                           <div className="flex flex-col gap-1">
                             {(c.contrats_vente as any[]).map((cv: any) => (
-                              <span key={cv.id} className="text-xs leading-tight">
+                              <span key={cv.id} className="text-xs leading-tight whitespace-nowrap">
                                 {cv.destination_silo
                                   ? <span className="font-semibold text-amber-700">{cv.silo_nom}</span>
                                   : <>
-                                      <span className="font-semibold text-green-700">{cv.numero_contrat}</span>
+                                      <span className="font-semibold text-gray-900">{cv.numero_contrat}</span>
                                       {cv.agriculteur?.nom && <span className="text-gray-500"> · {cv.agriculteur.nom}</span>}
                                       {cv.note_alerte && <span className="ml-1"><AlerteNote note={cv.note_alerte} size={13} /></span>}
                                     </>
@@ -303,50 +411,45 @@ export default function ContratsPage() {
                         )
                       }
                     </td>
-                    <td className="table-cell">{formatTonnes(qte)}</td>
+                    <td className="table-cell text-right font-semibold whitespace-nowrap">{formatTonnes(qte)}</td>
                     <td className="table-cell">
-                      <div className="min-w-[100px]">
+                      <div className="min-w-[110px]">
                         <ProgressBar value={livre} total={qte} showLabel={false} />
-                        <div className="text-xs text-gray-500 mt-0.5">{formatTonnes(livre)}</div>
+                        <div className="text-xs text-gray-500 mt-1 tabular-nums">{formatTonnes(livre)}</div>
                       </div>
                     </td>
-                    <td className="table-cell">
-                      <span className={`font-bold text-sm ${rel > 0 ? (depasse ? 'text-red-600' : 'text-orange-600') : 'text-green-600'}`}>
+                    <td className="table-cell text-right whitespace-nowrap">
+                      <span className={`font-semibold ${rel > 0 ? (depasse ? 'text-red-600' : 'text-gray-900') : 'text-green-600'}`}>
                         {formatTonnes(rel)}
                       </span>
-                      {depasse && <span className="ml-1">⚠️</span>}
                     </td>
-                    <td className="table-cell">
+                    <td className="table-cell text-right whitespace-nowrap">
                       {nonReserve > 0
-                        ? <span className="font-bold text-sm text-blue-600">{formatTonnes(nonReserve)}</span>
-                        : <span className="text-xs text-green-600 font-medium">✓ Complet</span>
+                        ? <span className="font-semibold text-blue-600">{formatTonnes(nonReserve)}</span>
+                        : <span className="text-xs text-green-600 font-medium">Complet</span>
                       }
                     </td>
-                    <td className="table-cell">
+                    <td className="table-cell text-right whitespace-nowrap">
                       {c.prix_achat != null
                         ? formatEurosParTonne(c.prix_achat)
-                        : <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700 whitespace-nowrap">⚠ À définir</span>}
+                        : <span className="chip-danger">À définir</span>}
                     </td>
-                    <td className="table-cell">
+                    <td className="table-cell text-right whitespace-nowrap">
                       {c._marge != null ? (
-                        <span className={`font-bold text-sm ${c._marge > 0 ? 'text-green-700' : c._marge < 0 ? 'text-red-600' : 'text-gray-400'}`}>
+                        <span className={`font-semibold ${c._marge > 0 ? 'text-green-600' : c._marge < 0 ? 'text-red-600' : 'text-gray-400'}`}>
                           {c._marge > 0 ? '+' : ''}{formatEurosParTonne(c._marge)}
                         </span>
                       ) : (
-                        <span className="text-xs text-gray-300">—</span>
+                        <span className="text-gray-400">—</span>
                       )}
                     </td>
-                    <td className="table-cell">
-                      <span className={depasse ? 'text-red-600 font-medium' : ''}>
+                    <td className="table-cell whitespace-nowrap">
+                      <span className={depasse ? 'text-red-600 font-semibold' : ''}>
                         {formatDate(c.date_fin)}
                       </span>
+                      {depasse && <span className="block text-[11px] text-red-600">dépassée</span>}
                     </td>
                     <td className="table-cell"><BadgeStatut statut={c.statut} /></td>
-                    <td className="table-cell">
-                      <Link href={`/contrats/${c.id}`} className="text-xs text-accent hover:underline font-semibold">
-                        Voir →
-                      </Link>
-                    </td>
                   </tr>
                 )
               })}
@@ -355,33 +458,26 @@ export default function ContratsPage() {
             {/* ── Ligne de totaux ── */}
             {filtered.length > 0 && (
               <tfoot>
-                <tr className="border-t-2" style={{ borderColor: 'rgb(var(--accent-rgb) / 0.3)', backgroundColor: 'var(--accent-soft)' }}>
-                  <td colSpan={5} className="px-4 py-3">
-                    <span className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--accent)' }}>
-                      Total — {filtered.length} contrat{filtered.length > 1 ? 's' : ''}
-                    </span>
+                <tr className="border-t border-gray-200 bg-gray-50">
+                  <td colSpan={6} className="px-4 py-3 text-[13px] font-semibold text-gray-700">
+                    Total — {filtered.length} contrat{filtered.length > 1 ? 's' : ''}
                   </td>
-                  <td className="px-4 py-3">
-                    <span className="font-bold text-sm text-gray-800">{formatTonnes(totaux.contractes)}</span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="font-bold text-sm text-gray-700">{formatTonnes(totaux.livres)}</span>
-                    <div className="text-xs text-gray-400 mt-0.5">
+                  <td className="px-4 py-3 text-right text-[13px] font-bold text-gray-900 tabular-nums whitespace-nowrap">{formatTonnes(totaux.contractes)}</td>
+                  <td className="px-4 py-3 text-[13px] tabular-nums whitespace-nowrap">
+                    <span className="font-bold text-gray-900">{formatTonnes(totaux.livres)}</span>
+                    <span className="block text-xs text-gray-500">
                       {totaux.contractes > 0 ? Math.round((totaux.livres / totaux.contractes) * 100) : 0} % livré
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`font-bold text-sm ${totaux.restants > 0 ? 'text-orange-600' : 'text-green-600'}`}>
-                      {formatTonnes(totaux.restants)}
                     </span>
                   </td>
-                  <td colSpan={6} />
+                  <td className="px-4 py-3 text-right text-[13px] font-bold tabular-nums whitespace-nowrap text-gray-900">{formatTonnes(totaux.restants)}</td>
+                  <td colSpan={5} />
                 </tr>
               </tfoot>
             )}
           </table>
         </div>
       </div>
+      )}
 
       {showModal && (
         <NouveauContratModal
@@ -390,5 +486,52 @@ export default function ContratsPage() {
         />
       )}
     </div>
+  )
+}
+
+/** Carte d'un contrat dans la vue « Cartes ». */
+function CarteContrat({ c }: { c: any }) {
+  const isSilo = !!c.gere_par_silo
+  const qte = c.quantite_totale ?? 0
+  const livre = isSilo ? qte : quantiteLivree(c.livraisons ?? [])
+  const rel = isSilo ? 0 : reliquat(qte, c.livraisons ?? [])
+  const depasse = !isSilo && c.date_fin && new Date(c.date_fin) < new Date() && c.statut === 'en_cours' && rel > 0
+  const col = couleurCereale(c.produit?.nom)
+  const ventes = (c.contrats_vente ?? []) as any[]
+  const pct = qte > 0 ? Math.min(100, Math.round((livre / qte) * 100)) : 0
+  return (
+    <Link
+      href={`/contrats/${c.id}`}
+      className="block bg-white rounded-lg border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all p-3.5 space-y-2.5"
+      style={{ borderLeft: `3px solid ${col.dot}` }}
+    >
+      <div className="flex items-center gap-2">
+        <span className="font-semibold text-gray-900 tabular-nums">{c.numero_contrat}</span>
+        {c.note_alerte && <AlerteNote note={c.note_alerte} size={13} />}
+        {isSilo && <span className="chip-info">Silo</span>}
+        <span className="ml-auto"><BadgeFamille famille={c.famille} /></span>
+      </div>
+      <div className="text-[13px] leading-snug">
+        <span className="font-medium text-gray-900">{c.produit?.nom ?? '—'}</span>
+        <span className="text-gray-500"> · {c.fournisseur?.nom ?? '—'}</span>
+        {ventes.length > 0 && (
+          <span className="block text-gray-500 truncate">
+            → {ventes.map(v => v.destination_silo ? (v.silo_nom ?? 'Silo') : (v.agriculteur?.nom ?? v.numero_contrat)).join(', ')}
+          </span>
+        )}
+      </div>
+      <div>
+        <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden">
+          <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: pct >= 100 ? '#2F6B3E' : col.dot }} />
+        </div>
+        <div className="flex items-center justify-between mt-1.5 text-xs tabular-nums">
+          <span className="text-gray-600">{formatTonnes(livre)} / {formatTonnes(qte)}</span>
+          <span className={cn(depasse ? 'text-red-600 font-semibold' : 'text-gray-500')}>
+            {c.date_fin ? `fin ${formatDate(c.date_fin)}` : 'sans date'}
+          </span>
+        </div>
+      </div>
+      {c.prix_achat == null && <span className="chip-danger">Prix à définir</span>}
+    </Link>
   )
 }
