@@ -6,7 +6,8 @@ import { Plus, ChevronUp, ChevronDown, ChevronsUpDown, List, LayoutGrid, Archive
 import { BadgeFamille, BadgeStatut } from '@/components/ui/Badge'
 import FilterBar from '@/components/ui/FilterBar'
 import ProgressBar from '@/components/ui/ProgressBar'
-import { formatDate, formatTonnes, formatEurosParTonne } from '@/lib/annee-agricole'
+import { formatDate, formatTonnes, formatEurosParTonne, joursAvantDebut } from '@/lib/annee-agricole'
+import DebutContrat from '@/components/ui/DebutContrat'
 import { quantiteLivree, reliquat } from '@/lib/utils'
 import Link from 'next/link'
 import NouveauContratModal from '@/components/contrats/NouveauContratModal'
@@ -356,13 +357,14 @@ export default function ContratsPage() {
                 <th className="table-header text-right">Non réservé</th>
                 <SortHeader label="Prix achat"   col="prix_achat"      sortKey={sortKey} sortDir={sortDir} onToggle={toggle} className="text-right" />
                 <SortHeader label="Marge est."   col="_marge"          sortKey={sortKey} sortDir={sortDir} onToggle={toggle} className="text-right" />
-                <SortHeader label="Date fin"     col="date_fin"        sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
+                <SortHeader label="Début"        col="date_debut"      sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
+                <SortHeader label="Fin"          col="date_fin"        sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
                 <th className="table-header">Statut</th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 && (
-                <tr><td colSpan={14} className="px-4 py-10 text-center text-gray-500">Aucun contrat trouvé</td></tr>
+                <tr><td colSpan={15} className="px-4 py-10 text-center text-gray-500">Aucun contrat trouvé</td></tr>
               )}
               {filtered.map(c => {
                 const isSilo = !!c.gere_par_silo
@@ -444,12 +446,15 @@ export default function ContratsPage() {
                       )}
                     </td>
                     <td className="table-cell whitespace-nowrap">
+                      <DebutContrat dateDebut={c.date_debut} />
+                    </td>
+                    <td className="table-cell whitespace-nowrap">
                       <span className={depasse ? 'text-red-600 font-semibold' : ''}>
                         {formatDate(c.date_fin)}
                       </span>
                       {depasse && <span className="block text-[11px] text-red-600">dépassée</span>}
                     </td>
-                    <td className="table-cell"><BadgeStatut statut={c.statut} /></td>
+                    <td className="table-cell"><BadgeStatut statut={c.statut} dateDebut={c.date_debut} enRetard={!!depasse} /></td>
                   </tr>
                 )
               })}
@@ -527,9 +532,12 @@ function CarteContrat({ c }: { c: any }) {
         <div className="flex items-center justify-between mt-1.5 text-xs tabular-nums">
           <span className="text-gray-600">{formatTonnes(livre)} / {formatTonnes(qte)}</span>
           <span className={cn(depasse ? 'text-red-600 font-semibold' : 'text-gray-500')}>
-            {c.date_fin ? `fin ${formatDate(c.date_fin)}` : 'sans date'}
+            {c.date_debut && `${formatDate(c.date_debut)} → `}{c.date_fin ? (c.date_debut ? formatDate(c.date_fin) : `fin ${formatDate(c.date_fin)}`) : 'sans date de fin'}
           </span>
         </div>
+        {joursAvantDebut(c.date_debut) != null && (
+          <div className="mt-1.5"><DebutContrat dateDebut={c.date_debut} compact /></div>
+        )}
       </div>
       {c.prix_achat == null && <span className="chip-danger">Prix à définir</span>}
     </Link>

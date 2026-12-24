@@ -52,3 +52,14 @@ export function formatEurosParTonne(n?: number | null): string {
   if (n == null) return '—'
   return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €/t'
 }
+
+/** Nombre de jours avant le début du contrat, ou null s'il a déjà démarré (ou pas de date). */
+export function joursAvantDebut(dateDebut?: string | null): number | null {
+  if (!dateDebut) return null
+  const auj = new Date()
+  const today = Date.UTC(auj.getFullYear(), auj.getMonth(), auj.getDate())
+  const [a, m, j] = dateDebut.slice(0, 10).split('-').map(Number)
+  const debut = Date.UTC(a, m - 1, j)
+  const diff = Math.round((debut - today) / 86400000)
+  return diff > 0 ? diff : null
+}

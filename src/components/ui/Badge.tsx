@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 import type { FamilleType, StatutContrat } from '@/types'
-import { getAnneeAgricoleLabel } from '@/lib/annee-agricole'
+import { getAnneeAgricoleLabel, joursAvantDebut } from '@/lib/annee-agricole'
 import { couleurCereale } from '@/lib/theme'
 
 export function BadgeFamille({ famille }: { famille: FamilleType }) {
@@ -18,12 +18,18 @@ export function BadgeAnnee({ dateStr }: { dateStr?: string | null }) {
   return <span className="chip-neutral">{getAnneeAgricoleLabel(new Date(dateStr))}</span>
 }
 
-export function BadgeStatut({ statut }: { statut: StatutContrat }) {
-  return (
-    <span className={statut === 'clos' ? 'badge-clos' : 'badge-en_cours'}>
-      {statut === 'clos' ? 'Clos' : 'En cours'}
-    </span>
-  )
+/**
+ * Statut affiché d'un contrat. Un contrat « en cours » en base est précisé :
+ * - « Pas démarré » si sa date de début est dans le futur ;
+ * - « En retard » s'il a passé sa date de fin avec encore du reliquat (`enRetard`).
+ */
+export function BadgeStatut({ statut, dateDebut, enRetard }: {
+  statut: StatutContrat; dateDebut?: string | null; enRetard?: boolean
+}) {
+  if (statut === 'clos') return <span className="badge-clos">Clos</span>
+  if (enRetard) return <span className="chip-danger">En retard</span>
+  if (joursAvantDebut(dateDebut) != null) return <span className="chip-neutral">Pas démarré</span>
+  return <span className="badge-en_cours">En cours</span>
 }
 
 export function BadgeAlerte({ children, className }: { children: React.ReactNode; className?: string }) {

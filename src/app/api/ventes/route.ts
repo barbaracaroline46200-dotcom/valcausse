@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
       *,
       produit:produits(*),
       agriculteur:agriculteurs(*),
-      contrat_achat:contrats_achat(id,numero_contrat,famille,date_fin,fournisseur:fournisseurs(id,nom),transporteur:transporteurs(id,nom)),
+      contrat_achat:contrats_achat(id,numero_contrat,famille,date_debut,date_fin,fournisseur:fournisseurs(id,nom),transporteur:transporteurs(id,nom)),
       liens:contrats_vente_liens(id,quantite,contrat_achat_id),
       factures_client(*),
       livraisons(type,quantite_reelle)

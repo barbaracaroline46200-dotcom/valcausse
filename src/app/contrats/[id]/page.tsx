@@ -162,7 +162,7 @@ export default function ContratDetailPage() {
             <div className="flex items-center gap-2.5 flex-wrap">
               <h1 className="page-title tabular-nums">{contrat.numero_contrat}</h1>
               <BadgeFamille famille={contrat.famille} />
-              <BadgeStatut statut={contrat.statut} />
+              <BadgeStatut statut={contrat.statut} dateDebut={contrat.date_debut} enRetard={!!depasseFin} />
               <BadgeAnnee dateStr={contrat.date_debut} />
             </div>
             <p className="page-subtitle flex items-center gap-2">

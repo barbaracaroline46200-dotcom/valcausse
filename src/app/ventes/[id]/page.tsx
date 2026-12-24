@@ -64,7 +64,11 @@ export default function VenteDetailPage() {
           <div>
             <div className="flex items-center gap-3 mb-1">
               <h1 className="page-title">{vente.numero_contrat}</h1>
-              <BadgeStatut statut={vente.statut} />
+              <BadgeStatut
+                statut={vente.statut}
+                dateDebut={vente.date_debut}
+                enRetard={vente.statut === 'en_cours' && !!vente.date_fin && new Date(vente.date_fin) < new Date() && reliquat > 0}
+              />
               <BadgeAnnee dateStr={vente.date_debut} />
             </div>
             <p className="text-gray-500 text-sm">Contrat de vente · {[vente.agriculteur?.civilite, vente.agriculteur?.nom].filter(Boolean).join(' ') || '—'}</p>

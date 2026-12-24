@@ -9,6 +9,7 @@ import { formatTonnes, formatEurosParTonne, formatDate } from '@/lib/annee-agric
 import ProgressBar from '@/components/ui/ProgressBar'
 import { useAdmin } from '@/components/ui/AdminProvider'
 import Link from 'next/link'
+import DebutContrat from '@/components/ui/DebutContrat'
 import NouvelleVenteSiloModal from '@/components/contrats/NouvelleVenteSiloModal'
 import { useSortable } from '@/lib/useSortable'
 
@@ -148,13 +149,14 @@ export default function VentesPage() {
                     <th className="table-header">Livré</th>
                     <th className="table-header">Reliquat</th>
                     <SortHeader label="Prix vente"       col="prix_vente"     sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
-                    <SortHeader label="Date fin"         col="date_fin"       sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
+                    <SortHeader label="Début"            col="date_debut"     sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
+                    <SortHeader label="Fin"              col="date_fin"       sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
                     <SortHeader label="Statut"           col="statut"         sortKey={sortKey} sortDir={sortDir} onToggle={toggle} />
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 && (
-                <tr><td colSpan={12} className="px-4 py-10 text-center text-gray-400">Aucun contrat trouvé</td></tr>
+                <tr><td colSpan={13} className="px-4 py-10 text-center text-gray-400">Aucun contrat trouvé</td></tr>
               )}
               {filtered.map(v => {
                 const livsRealisees = (v.livraisons ?? []).filter((l: any) => l.type === 'realisee')
@@ -163,6 +165,7 @@ export default function VentesPage() {
                 const reliquat = total - livre
                 // Pour les contrats silo sans date_fin propre, utiliser celle du contrat d'achat
                 const dateFin = v.date_fin || (v.destination_silo ? v.contrat_achat?.date_fin : null)
+                const dateDebut = v.date_debut || (v.destination_silo ? v.contrat_achat?.date_debut : null)
                 const depasse = dateFin && new Date(dateFin) < new Date() && reliquat > 0
                 return (
                 <tr key={v.id} className="table-row">
@@ -198,6 +201,10 @@ export default function VentesPage() {
                       : <span className="text-green-600 text-xs">✓ Soldé</span>}
                   </td>
                   <td className="table-cell">{formatEurosParTonne(v.prix_vente)}</td>
+                  <td className="table-cell text-sm whitespace-nowrap">
+                    <DebutContrat dateDebut={dateDebut} />
+                    {dateDebut && !v.date_debut && v.destination_silo && <span className="ml-1 text-xs text-gray-400">(achat)</span>}
+                  </td>
                   <td className="table-cell text-sm">
                     {dateFin
                       ? <span className={depasse ? 'text-red-600 font-semibold' : 'text-gray-600'}>
@@ -206,7 +213,7 @@ export default function VentesPage() {
                         </span>
                       : <span className="text-gray-300">—</span>}
                   </td>
-                  <td className="table-cell"><BadgeStatut statut={v.statut} /></td>
+                  <td className="table-cell"><BadgeStatut statut={v.statut} dateDebut={dateDebut} enRetard={v.statut === 'en_cours' && !!depasse} /></td>
                 </tr>
                 )
               })}
