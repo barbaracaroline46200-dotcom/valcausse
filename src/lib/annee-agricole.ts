@@ -63,3 +63,21 @@ export function joursAvantDebut(dateDebut?: string | null): number | null {
   const diff = Math.round((debut - today) / 86400000)
   return diff > 0 ? diff : null
 }
+
+export type StatutAffiche = 'clos' | 'en_retard' | 'pas_demarre' | 'en_cours'
+
+/** Statut réel d'un contrat (même règle pour le badge et pour le filtre). */
+export function statutAffiche(statut: string, dateDebut?: string | null, enRetard?: boolean): StatutAffiche {
+  if (statut === 'clos') return 'clos'
+  if (enRetard) return 'en_retard'
+  if (joursAvantDebut(dateDebut) != null) return 'pas_demarre'
+  return 'en_cours'
+}
+
+/** Options du filtre « Statut » des listes de contrats. */
+export const OPTIONS_FILTRE_STATUT = [
+  { value: 'pas_demarre', label: 'Pas démarré' },
+  { value: 'en_cours', label: 'En cours' },
+  { value: 'en_retard', label: 'En retard' },
+  { value: 'alerte', label: 'Échéance sous 30 j ou dépassée' },
+]

@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 import type { FamilleType, StatutContrat } from '@/types'
-import { getAnneeAgricoleLabel, joursAvantDebut } from '@/lib/annee-agricole'
+import { getAnneeAgricoleLabel, statutAffiche } from '@/lib/annee-agricole'
 import { couleurCereale } from '@/lib/theme'
 
 export function BadgeFamille({ famille }: { famille: FamilleType }) {
@@ -26,10 +26,12 @@ export function BadgeAnnee({ dateStr }: { dateStr?: string | null }) {
 export function BadgeStatut({ statut, dateDebut, enRetard }: {
   statut: StatutContrat; dateDebut?: string | null; enRetard?: boolean
 }) {
-  if (statut === 'clos') return <span className="badge-clos">Clos</span>
-  if (enRetard) return <span className="chip-danger">En retard</span>
-  if (joursAvantDebut(dateDebut) != null) return <span className="chip-neutral">Pas démarré</span>
-  return <span className="badge-en_cours">En cours</span>
+  switch (statutAffiche(statut, dateDebut, enRetard)) {
+    case 'clos':        return <span className="badge-clos">Clos</span>
+    case 'en_retard':   return <span className="chip-danger">En retard</span>
+    case 'pas_demarre': return <span className="chip-neutral">Pas démarré</span>
+    default:            return <span className="badge-en_cours">En cours</span>
+  }
 }
 
 export function BadgeAlerte({ children, className }: { children: React.ReactNode; className?: string }) {

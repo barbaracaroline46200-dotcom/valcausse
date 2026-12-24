@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { Plus, Loader2, ShoppingCart, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
 import { BadgeStatut } from '@/components/ui/Badge'
 import FilterBar from '@/components/ui/FilterBar'
-import { formatTonnes, formatEurosParTonne, formatDate } from '@/lib/annee-agricole'
+import { formatTonnes, formatEurosParTonne, formatDate, statutAffiche, OPTIONS_FILTRE_STATUT } from '@/lib/annee-agricole'
 import ProgressBar from '@/components/ui/ProgressBar'
 import { useAdmin } from '@/components/ui/AdminProvider'
 import Link from 'next/link'
@@ -71,7 +71,13 @@ export default function VentesPage() {
         const livre = livsR.reduce((s: number, l: any) => s + (l.quantite_reelle ?? 0), 0)
         const rel = (v.quantite ?? 0) - livre
         if (v.statut !== 'en_cours' || !dateFin || new Date(dateFin) > dans30j || rel <= 0) return false
-      } else if (filtStatut && v.statut !== filtStatut) return false
+      } else if (filtStatut) {
+        const dateFin = v.date_fin || (v.destination_silo ? v.contrat_achat?.date_fin : null)
+        const dateDebut = v.date_debut || (v.destination_silo ? v.contrat_achat?.date_debut : null)
+        const livre = (v.livraisons ?? []).filter((l: any) => l.type === 'realisee').reduce((s: number, l: any) => s + (l.quantite_reelle ?? 0), 0)
+        const enRetard = v.statut === 'en_cours' && !!dateFin && new Date(dateFin) < new Date() && (v.quantite ?? 0) - livre > 0
+        if (statutAffiche(v.statut, dateDebut, enRetard) !== filtStatut) return false
+      }
       if (filtProduit && v.produit_id !== filtProduit) return false
       if (filtAgriculteur && v.agriculteur_id !== filtAgriculteur) return false
       if (filtFournisseur && v.contrat_achat?.fournisseur?.id !== filtFournisseur) return false
@@ -98,7 +104,7 @@ export default function VentesPage() {
 
   const filters = [
     { key: 'famille', label: 'Famille', options: [{ value: 'negoce', label: 'Négoce' }, { value: 'appro', label: 'Appro' }], value: filtFamille, onChange: setFiltFamille },
-    { key: 'statut', label: 'Statut', options: [{ value: 'en_cours', label: 'En cours' }, { value: 'clos', label: 'Clos' }, { value: 'alerte', label: 'En alerte' }], value: filtStatut, onChange: setFiltStatut },
+    { key: 'statut', label: 'Statut', options: OPTIONS_FILTRE_STATUT, value: filtStatut, onChange: setFiltStatut },
     { key: 'produit', label: 'Produit', options: produits.map(p => ({ value: p.id, label: p.nom })), value: filtProduit, onChange: setFiltProduit },
     { key: 'fournisseur', label: 'Fournisseur', options: fournisseurs.map(f => ({ value: f.id, label: f.nom })), value: filtFournisseur, onChange: setFiltFournisseur },
     { key: 'transporteur', label: 'Transporteur', options: transporteurs.map(t => ({ value: t.id, label: t.nom })), value: filtTransporteur, onChange: setFiltTransporteur },

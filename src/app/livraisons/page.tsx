@@ -8,6 +8,7 @@ import { couleurCereale } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import LivraisonAOrganiser from '@/components/livraisons/LivraisonAOrganiser'
 import { useAdmin } from '@/components/ui/AdminProvider'
+import Link from 'next/link'
 
 // ── Dropdown multi-sélection ──────────────────────────────────────────────────
 function MultiSelect({
@@ -126,6 +127,12 @@ function GroupeCamions({ items, moisCourant, render, selectedIds, onSelectAll }:
   const produit = l.contrat_achat?.produit?.nom ?? l.contrat_vente?.produit?.nom
   const agri = l.contrat_vente?.agriculteur?.nom ?? (l.contrat_vente?.destination_silo ? (l.contrat_vente?.silo_nom ?? 'Silo') : '—')
   const transporteur = l.transporteur?.nom ?? l.contrat_achat?.transporteur?.nom ?? '—'
+  // Même règle que sur chaque ligne : contrat d'achat s'il est encore ouvert, sinon la vente
+  const ca = l.contrat_achat, cv = l.contrat_vente
+  const contratLien = ca && ca.statut !== 'clos'
+    ? { href: `/contrats/${ca.id}`, numero: ca.numero_contrat }
+    : cv ? { href: `/ventes/${cv.id}`, numero: cv.numero_contrat ?? ca?.numero_contrat }
+    : ca ? { href: `/contrats/${ca.id}`, numero: ca.numero_contrat } : null
   const total = items.reduce((s, x) => s + (Number(x.quantite_prevue) || 0), 0)
   const ids = items.map(x => x.id)
   const nbSel = ids.filter(id => selectedIds.includes(id)).length
@@ -142,7 +149,12 @@ function GroupeCamions({ items, moisCourant, render, selectedIds, onSelectAll }:
           aria-label="Sélectionner tous les camions du groupe"
         />
         <span className={cn('w-[86px] shrink-0 justify-center', isRetard ? 'chip-danger' : 'chip-neutral')}>{formatMois(l.mois_prevu)}</span>
-        <button onClick={() => setOuvert(o => !o)} aria-expanded={ouvert} className="flex-1 min-w-0 text-left flex items-center gap-3 flex-wrap">
+        <div
+          role="button" tabIndex={0}
+          onClick={() => setOuvert(o => !o)}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOuvert(o => !o) } }}
+          aria-expanded={ouvert}
+          className="flex-1 min-w-0 text-left cursor-pointer flex items-center gap-3 flex-wrap">
           <span className="inline-flex items-center gap-1.5 h-6 px-2 rounded-md bg-white border border-gray-200 text-xs font-semibold text-gray-900 tabular-nums">
             <Layers size={12} className="text-gray-500" /> {items.length} camions × {formatTonnes(l.quantite_prevue)}
           </span>
@@ -150,10 +162,19 @@ function GroupeCamions({ items, moisCourant, render, selectedIds, onSelectAll }:
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: couleurCereale(produit).dot }} />
             {produit}
           </span>
-          <span className="text-[13px] text-gray-600">{l.contrat_achat?.fournisseur?.nom} → {agri}</span>
+          <span className="text-[13px] text-gray-600">
+            {l.contrat_achat?.fournisseur?.nom}
+            {contratLien && (
+              <Link href={contratLien.href} onClick={e => e.stopPropagation()} title="Ouvrir le contrat"
+                className="ml-1.5 font-semibold text-accent hover:underline tabular-nums">
+                {contratLien.numero}
+              </Link>
+            )}
+            {' '}→ {agri}
+          </span>
           <span className="text-[13px] text-gray-500">· {transporteur}</span>
           <span className="text-[13px] text-gray-500">· {getEtapeLabel(l).toLowerCase()}</span>
-        </button>
+        </div>
         <span className="text-sm font-semibold text-gray-900 tabular-nums shrink-0">{formatTonnes(total)}</span>
         <button onClick={() => setOuvert(o => !o)} aria-label={ouvert ? 'Replier le groupe' : 'Déplier le groupe'} aria-expanded={ouvert}
           className="w-8 h-8 rounded-md flex items-center justify-center text-gray-500 hover:bg-gray-100 shrink-0">

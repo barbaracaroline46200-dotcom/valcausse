@@ -6,7 +6,7 @@ import { Plus, ChevronUp, ChevronDown, ChevronsUpDown, List, LayoutGrid, Archive
 import { BadgeFamille, BadgeStatut } from '@/components/ui/Badge'
 import FilterBar from '@/components/ui/FilterBar'
 import ProgressBar from '@/components/ui/ProgressBar'
-import { formatDate, formatTonnes, formatEurosParTonne, joursAvantDebut } from '@/lib/annee-agricole'
+import { formatDate, formatTonnes, formatEurosParTonne, joursAvantDebut, statutAffiche, OPTIONS_FILTRE_STATUT } from '@/lib/annee-agricole'
 import DebutContrat from '@/components/ui/DebutContrat'
 import { quantiteLivree, reliquat } from '@/lib/utils'
 import Link from 'next/link'
@@ -111,7 +111,12 @@ export default function ContratsPage() {
       const dans30j = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
       const rel = c.gere_par_silo ? 0 : (c.quantite_totale ?? 0) - (c.livraisons ?? []).filter((l: any) => l.type === 'realisee').reduce((s: number, l: any) => s + (l.quantite_reelle ?? 0), 0)
       if (c.statut !== 'en_cours' || !c.date_fin || new Date(c.date_fin) > dans30j || rel <= 0) return false
-    } else if (filtStatut && c.statut !== filtStatut) return false
+    } else if (filtStatut) {
+      const isSilo = !!c.gere_par_silo
+      const rel = isSilo ? 0 : reliquat(c.quantite_totale ?? 0, c.livraisons ?? [])
+      const enRetard = !isSilo && !!c.date_fin && new Date(c.date_fin) < new Date() && c.statut === 'en_cours' && rel > 0
+      if (statutAffiche(c.statut, c.date_debut, enRetard) !== filtStatut) return false
+    }
     if (!sansProduit && filtProduit && c.produit_id !== filtProduit) return false
     if (filtFournisseur && c.fournisseur_id !== filtFournisseur) return false
     if (filtTransporteur && c.transporteur_id !== filtTransporteur) return false
@@ -193,7 +198,7 @@ export default function ContratsPage() {
 
   const filters = [
     { key: 'famille', label: 'Famille', options: [{ value: 'negoce', label: 'Négoce' }, { value: 'appro', label: 'Appro' }], value: filtFamille, onChange: setFiltFamille },
-    { key: 'statut', label: 'Statut', options: [{ value: 'en_cours', label: 'En cours' }, { value: 'clos', label: 'Clos' }, { value: 'alerte', label: 'En alerte' }], value: filtStatut, onChange: setFiltStatut },
+    { key: 'statut', label: 'Statut', options: OPTIONS_FILTRE_STATUT, value: filtStatut, onChange: setFiltStatut },
     { key: 'produit', label: 'Produit', options: produits.map(p => ({ value: p.id, label: p.nom })), value: filtProduit, onChange: setFiltProduit },
     { key: 'fournisseur', label: 'Fournisseur', options: fournisseurs.map(f => ({ value: f.id, label: f.nom })), value: filtFournisseur, onChange: setFiltFournisseur },
     { key: 'transporteur', label: 'Transporteur', options: transporteurs.map(t => ({ value: t.id, label: t.nom })), value: filtTransporteur, onChange: setFiltTransporteur },

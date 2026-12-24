@@ -5,6 +5,7 @@ import { couleurCereale } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { formatTonnes, formatMois } from '@/lib/annee-agricole'
 import AlerteNote from '@/components/ui/AlerteNote'
+import Link from 'next/link'
 
 interface Props {
   livraison: any
@@ -134,14 +135,31 @@ export default function LivraisonAOrganiser({ livraison: l, moisCourant, moisSui
           {formatMois(l.mois_prevu)}
         </span>
 
-        <button onClick={() => setOuvert(o => !o)} aria-expanded={ouvert} className="flex-1 min-w-0 text-left grid grid-cols-[minmax(190px,1.6fr)_minmax(130px,1fr)_minmax(100px,0.7fr)] gap-4 items-center">
+        <div
+          role="button" tabIndex={0}
+          onClick={() => setOuvert(o => !o)}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOuvert(o => !o) } }}
+          aria-expanded={ouvert}
+          className="flex-1 min-w-0 text-left cursor-pointer grid grid-cols-[minmax(190px,1.6fr)_minmax(130px,1fr)_minmax(100px,0.7fr)] gap-4 items-center">
           <span className="min-w-0">
             <span className="flex items-center gap-2 text-sm font-semibold text-gray-900 truncate">
               <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: couleur.dot }} />
               <span className="truncate">{produitNom}</span>
               <span className="tabular-nums font-semibold text-gray-900 shrink-0">{formatTonnes(l.quantite_prevue)}</span>
             </span>
-            <span className="block text-xs text-gray-500 truncate pl-4">{origineLabel}</span>
+            <span className="flex items-center gap-1.5 text-xs text-gray-500 min-w-0 pl-4">
+              <span className="truncate">{origineLabel}</span>
+              {numeroContratAffiche && (
+                <Link
+                  href={lienContrat}
+                  onClick={e => e.stopPropagation()}
+                  className="shrink-0 font-semibold text-accent hover:underline tabular-nums"
+                  title="Ouvrir le contrat"
+                >
+                  {numeroContratAffiche}
+                </Link>
+              )}
+            </span>
           </span>
           <span className="min-w-0">
             <span className="block text-[13px] text-gray-900 truncate">{agriNom}</span>
@@ -151,7 +169,7 @@ export default function LivraisonAOrganiser({ livraison: l, moisCourant, moisSui
             <span className="block text-[13px] text-gray-700 truncate">{transporteurEffectif?.nom ?? '—'}</span>
             <span className="block text-xs text-gray-500 truncate">{prevu ? `prévu ${prevu}` : ' '}</span>
           </span>
-        </button>
+        </div>
 
         {/* Étapes 1-2-3 */}
         <div className="hidden md:flex items-center shrink-0" aria-label="Avancement">
