@@ -7,6 +7,7 @@ import { useAdmin } from './AdminProvider'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
+import { chargerDashboard } from '@/lib/dashboard-client'
 
 type AlertItem = { href: string; label: string; count: number; icon: React.ReactNode; color: string }
 
@@ -46,8 +47,7 @@ export default function Header() {
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch('/api/dashboard')
-        const d = await res.json()
+        const d = await chargerDashboard()
         const livraisons  = (d.livraisonsPlanifiees ?? []).length
         const cmr         = (d.cmrEnAttente ?? []).length
         const facturation = (d.livraisonsAFacturer ?? []).length + (d.livraisonsAVerifierClient ?? []).length + (d.livraisonsAFacturerClient ?? []).length

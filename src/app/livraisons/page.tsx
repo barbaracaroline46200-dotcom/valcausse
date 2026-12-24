@@ -202,7 +202,7 @@ export default function LivraisonsPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([])
 
   const reload = useCallback(async () => {
-    const res = await fetch('/api/dashboard')
+    const res = await fetch('/api/livraisons/a-organiser')
     const d = await res.json()
     setData(d)
     setLoading(false)

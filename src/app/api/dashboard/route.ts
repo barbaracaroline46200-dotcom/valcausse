@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { getAnneeAgricoleISO } from '@/lib/annee-agricole'
+import { fenetreAOrganiser, chargerLivraisonsAOrganiser } from '@/lib/livraisons-a-organiser'
 
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
@@ -9,54 +10,8 @@ export async function GET() {
   const supabase = getServiceClient()
   const { debut, fin } = getAnneeAgricoleISO()
 
-  // Contrats de l'année agricole
-  const { data: contrats } = await supabase
-    .from('contrats_achat')
-    .select('id,famille,statut,quantite_totale,produit:produits(nom),livraisons(type,quantite_reelle)')
-    .or(`date_debut.gte.${debut},date_fin.lte.${fin}`)
-
-  // Livraisons planifiées à traiter :
-  // - tous les mois passés non encore livrés (retard)
-  // - le mois en cours
-  // - à partir du 20 du mois : le mois prochain aussi
   const now = new Date()
-  const showNextMonth = now.getDate() >= 20
-  const nbMoisSup = showNextMonth ? 2 : 1
-  const moisFin = new Date(now.getFullYear(), now.getMonth() + nbMoisSup, 0).toISOString().split('T')[0]
-  const moisCourant = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0]
-  const moisSuivant = new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString().split('T')[0]
-
-  // "À organiser" = planifiées dont le PDF n'a pas encore été envoyé au transporteur (étape 2), dans la fenêtre temporelle
-  const { data: livraisonsPlanifieesRaw } = await supabase
-    .from('livraisons')
-    .select(`
-      *,
-      transporteur:transporteurs(id,nom,telephone),
-      contrat_vente:contrats_vente(id,numero_contrat,produit:produits(nom,famille),agriculteur:agriculteurs(civilite,nom,ville_livraison,telephone)),
-      contrat_achat:contrats_achat(
-        id,numero_contrat,statut,famille,gere_par_silo,
-        produit:produits(nom),
-        fournisseur:fournisseurs(nom),
-        transporteur:transporteurs(id,nom,telephone),
-        contrats_vente(id,agriculteur:agriculteurs(civilite,nom,ville_livraison,telephone))
-      )
-    `)
-    .eq('type', 'planifiee')
-    .order('mois_prevu', { ascending: true })
-
-  // Filtrer en JS (les filtres PostgREST sur booléens et dates sont peu fiables sur Vercel)
-  const livraisonsPlanifiees = (livraisonsPlanifieesRaw ?? []).filter(
-    (l: any) =>
-      !l.pdf_envoye && !l.transporteur_contacte &&              // pas encore à l'étape 2 (PDF envoyé) ni 3 (confirmé)
-      l.mois_prevu && l.mois_prevu.slice(0, 10) <= moisFin && // dans la fenêtre temporelle
-      !l.contrat_achat?.gere_par_silo                          // exclure les contrats gérés par le silo
-  )
-
-  // CMR en attente :
-  // 1. Réalisées depuis > 14j sans lettre de voiture
-  // 2. Planifiées dont la date_prevue est dépassée (livraison probable, CMR à récupérer)
-  const cutoff14 = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-  const today = now.toISOString().split('T')[0]
+  const { moisFin, moisCourant, moisSuivant } = fenetreAOrganiser(now)
 
   const cmrSelect = `
     *,
@@ -71,12 +26,84 @@ export async function GET() {
     )
   `
 
+  const facturationSelect = `
+    *,
+    transporteur:transporteurs(id,nom),
+    contrat_vente:contrats_vente(id, numero_contrat, destination_silo, prix_vente, produit:produits(id,nom), agriculteur:agriculteurs(id,civilite,nom)),
+    contrat_achat:contrats_achat(
+      id, numero_contrat, famille, prix_achat, mbm_autorise, prix_transport_prevu,
+      produit:produits(id,nom),
+      transporteur:transporteurs(id,nom),
+      fournisseur:fournisseurs(nom),
+      contrats_vente(id, numero_contrat, destination_silo, prix_vente, agriculteur:agriculteurs(id,civilite,nom))
+    )
+  `
+
+  const dans30j = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+
+  // Toutes les requêtes partent en même temps (elles ne dépendent pas les unes des autres) :
+  // le temps de réponse est celui de la plus lente, pas la somme des 8.
+  const [
+    { data: contrats },
+    livraisonsPlanifiees,
+    { data: toutesLivraisons },
+    { data: livraisonsAFacturerRaw },
+    { data: majorationsRaw },
+    { data: rfManquants },
+    { data: contratsAlerte },
+    { data: contratsPrixRaw },
+  ] = await Promise.all([
+    // Contrats de l'année agricole
+    supabase
+      .from('contrats_achat')
+      .select('id,famille,statut,quantite_totale,produit:produits(nom),livraisons(type,quantite_reelle)')
+      .or(`date_debut.gte.${debut},date_fin.lte.${fin}`),
+    // Livraisons à organiser (filtrées dans la fonction partagée)
+    chargerLivraisonsAOrganiser(supabase, moisFin),
+    supabase
+      .from('livraisons')
+      .select(cmrSelect)
+      .order('date_reelle', { ascending: true }),
+    supabase
+      .from('livraisons')
+      .select(facturationSelect)
+      .order('date_reelle', { ascending: false }),
+    supabase
+      .from('majorations_negoce')
+      .select('produit_id,date_debut,valeur')
+      .order('date_debut', { ascending: true }),
+    // RF à récupérer : factures fournisseur sans numéro RF
+    supabase
+      .from('factures_fournisseur')
+      .select(`
+        *,
+        contrat_achat:contrats_achat(id, numero_contrat, famille, produit:produits(nom), fournisseur:fournisseurs(nom))
+      `)
+      .is('numero_rf', null)
+      .not('numero_facture', 'is', null)
+      .order('date_facture', { ascending: false }),
+    // Contrats en alerte (date_fin < 30j avec reliquat)
+    supabase
+      .from('contrats_achat')
+      .select('*,produit:produits(nom),fournisseur:fournisseurs(nom),livraisons(type,quantite_reelle),contrats_vente(id,quantite,agriculteur:agriculteurs(nom))')
+      .eq('statut', 'en_cours')
+      .lte('date_fin', dans30j),
+    supabase
+      .from('contrats_achat')
+      .select('id,numero_contrat,famille,date_debut,quantite_totale,prix_achat,produit:produits(nom),fournisseur:fournisseurs(nom)')
+      .eq('statut', 'en_cours'),
+  ])
+
+
+  // CMR en attente :
+  // 1. Réalisées depuis > 14j sans lettre de voiture
+  // 2. Planifiées dont la date_prevue est dépassée (livraison probable, CMR à récupérer)
+  const cutoff14 = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+  const today = now.toISOString().split('T')[0]
+
+
   // Tous les filtres critiques sont faits en JS — les filtres PostgREST sont peu fiables sur Vercel
   // (is.null, eq.false, eq.true, lte.date sont tous ignorés silencieusement)
-  const { data: toutesLivraisons } = await supabase
-    .from('livraisons')
-    .select(cmrSelect)
-    .order('date_reelle', { ascending: true })
 
   // Vente liée à une livraison : seul un lien direct (contrat_vente_id) fait foi.
   // Piocher une vente "silo" quelconque du même contrat d'achat a déjà produit un
@@ -128,32 +155,12 @@ export async function GET() {
   })
 
   // Facturation en attente : réalisées sans facture transport ou fournisseur
-  const facturationSelect = `
-    *,
-    transporteur:transporteurs(id,nom),
-    contrat_vente:contrats_vente(id, numero_contrat, destination_silo, prix_vente, produit:produits(id,nom), agriculteur:agriculteurs(id,civilite,nom)),
-    contrat_achat:contrats_achat(
-      id, numero_contrat, famille, prix_achat, mbm_autorise, prix_transport_prevu,
-      produit:produits(id,nom),
-      transporteur:transporteurs(id,nom),
-      fournisseur:fournisseurs(nom),
-      contrats_vente(id, numero_contrat, destination_silo, prix_vente, agriculteur:agriculteurs(id,civilite,nom))
-    )
-  `
-  const { data: livraisonsAFacturerRaw } = await supabase
-    .from('livraisons')
-    .select(facturationSelect)
-    .order('date_reelle', { ascending: false })
   const livraisonsRealisees = (livraisonsAFacturerRaw ?? []).filter(
     (l: any) => l.type === 'realisee' && !l.solde_ouverture
   )
 
   // Majoration bi-mensuelle (MBM) : prime qui augmente par quinzaine sur la campagne,
   // appliquée si le contrat d'achat négoce l'autorise (contrat_achat.mbm_autorise).
-  const { data: majorationsRaw } = await supabase
-    .from('majorations_negoce')
-    .select('produit_id,date_debut,valeur')
-    .order('date_debut', { ascending: true })
   const majorationsParProduit = new Map<string, { date_debut: string; valeur: number }[]>()
   for (const m of majorationsRaw ?? []) {
     const arr = majorationsParProduit.get(m.produit_id) ?? []
@@ -195,31 +202,8 @@ export async function GET() {
     (l: any) => l.verifie_client && !l.facture_client_saisie
   )
 
-  // RF à récupérer : factures fournisseur sans numéro RF
-  const { data: rfManquants } = await supabase
-    .from('factures_fournisseur')
-    .select(`
-      *,
-      contrat_achat:contrats_achat(id, numero_contrat, famille, produit:produits(nom), fournisseur:fournisseurs(nom))
-    `)
-    .is('numero_rf', null)
-    .not('numero_facture', 'is', null)
-    .order('date_facture', { ascending: false })
-
-  // Contrats en alerte (date_fin < 30j avec reliquat)
-  const dans30j = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-  const { data: contratsAlerte } = await supabase
-    .from('contrats_achat')
-    .select('*,produit:produits(nom),fournisseur:fournisseurs(nom),livraisons(type,quantite_reelle),contrats_vente(id,quantite,agriculteur:agriculteurs(nom))')
-    .eq('statut', 'en_cours')
-    .lte('date_fin', dans30j)
-
   // Contrats sans prix d'achat défini — à fixer avant leur date de début
   // (filtre is.null peu fiable sur Vercel, on filtre en JS comme ailleurs dans ce fichier)
-  const { data: contratsPrixRaw } = await supabase
-    .from('contrats_achat')
-    .select('id,numero_contrat,famille,date_debut,quantite_totale,prix_achat,produit:produits(nom),fournisseur:fournisseurs(nom)')
-    .eq('statut', 'en_cours')
   const contratsSansPrix = (contratsPrixRaw ?? [])
     .filter((c: any) => c.prix_achat == null)
     .sort((a: any, b: any) => (a.date_debut ?? '9999-99-99').localeCompare(b.date_debut ?? '9999-99-99'))

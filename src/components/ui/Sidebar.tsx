@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { useEffect, useState } from 'react'
 import { useTheme } from './ThemeProvider'
 import { MotifSaison } from './MotifSaison'
+import { chargerDashboard } from '@/lib/dashboard-client'
 
 export default function Sidebar() {
   const pathname = usePathname()
@@ -20,8 +21,7 @@ export default function Sidebar() {
   useEffect(() => {
     async function fetchCounts() {
       try {
-        const res = await fetch('/api/dashboard')
-        const d = await res.json()
+        const d = await chargerDashboard()
         setCounts({
           livraisons: (d.livraisonsPlanifiees ?? []).length,
           cmr: (d.cmrEnAttente ?? []).length,
