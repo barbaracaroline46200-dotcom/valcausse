@@ -5,8 +5,21 @@ import { usePathname } from 'next/navigation'
 import { FileWarning, Loader2, Trash2 } from 'lucide-react'
 import RealiserLivraisonModal from '@/components/livraisons/RealiserLivraisonModal'
 import { useAdmin } from '@/components/ui/AdminProvider'
-import { formatDate } from '@/lib/annee-agricole'
+import { formatDate, formatMois } from '@/lib/annee-agricole'
 import { joursDepuis, contratSyntheticFromVente } from '@/lib/utils'
+
+/**
+ * Date de livraison prévue, de la plus précise à la plus vague :
+ * date prévue → semaine prévue → date souhaitée → semaine souhaitée → mois prévu.
+ */
+function datePrevueLivraison(l: any): { texte: string; nature: string } | null {
+  if (l.date_prevue) return { texte: formatDate(l.date_prevue), nature: 'prévue' }
+  if (l.semaine_prevue) return { texte: l.semaine_prevue, nature: 'prévue' }
+  if (l.date_souhaitee) return { texte: formatDate(l.date_souhaitee), nature: 'souhaitée' }
+  if (l.semaine_souhaitee) return { texte: l.semaine_souhaitee, nature: 'souhaitée' }
+  if (l.mois_prevu) return { texte: formatMois(l.mois_prevu), nature: 'mois prévu' }
+  return null
+}
 
 export default function CmrPage() {
   const { isAdmin } = useAdmin()
@@ -187,9 +200,7 @@ export default function CmrPage() {
                 // sans repli, joursDepuis(null) plantait sur l'epoch Unix (~20700j de "retard").
                 const dateRef = isRealisee ? l.date_reelle : (l.date_prevue || l.date_souhaitee || l.mois_prevu)
                 const jours = joursDepuis(dateRef)
-                const dateAffichee = isRealisee
-                  ? formatDate(l.date_reelle)
-                  : l.date_prevue ? formatDate(l.date_prevue) : (l.semaine_prevue ?? '—')
+                const prevue = datePrevueLivraison(l)
                 const agri = getAgri(l)
                 return (
                   <tr key={l.id}
@@ -211,9 +222,18 @@ export default function CmrPage() {
                     <td className="table-cell font-medium">{l.contrat_achat?.produit?.nom ?? l.contrat_vente?.produit?.nom ?? '—'}</td>
                     <td className="table-cell text-sm">{[agri?.civilite, agri?.nom].filter(Boolean).join(' ') || '—'}</td>
                     <td className="table-cell">{l.transporteur?.nom ?? l.contrat_achat?.transporteur?.nom ?? '—'}</td>
-                    <td className="table-cell">
-                      <span className={!isRealisee ? 'text-amber-700 font-medium' : ''}>{dateAffichee}</span>
-                      {!isRealisee && <span className="ml-1 text-xs text-amber-600">(prévue)</span>}
+                    <td className="table-cell whitespace-nowrap">
+                      {isRealisee ? (
+                        <>
+                          <span>{formatDate(l.date_reelle)}</span>
+                          {prevue && <span className="block text-xs text-gray-500">prévue : {prevue.texte}</span>}
+                        </>
+                      ) : prevue ? (
+                        <>
+                          <span className="text-amber-700 font-medium">{prevue.texte}</span>
+                          <span className="ml-1 text-xs text-amber-600">({prevue.nature})</span>
+                        </>
+                      ) : <span className="text-gray-400">—</span>}
                     </td>
                     <td className="table-cell text-sm">
                       {(l.transporteur?.telephone ?? l.contrat_achat?.transporteur?.telephone) && (
